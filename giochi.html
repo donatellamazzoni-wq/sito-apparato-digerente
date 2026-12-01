@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Party games - Apparato digerente</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .party-header {
+      padding: 1.4rem 0;
+      margin-bottom: 1rem;
+    }
+
+    .party-header h1 {
+      font-size: 2rem;
+      margin: 0;
+    }
+
+    .party-header .contenitore {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .party-header a {
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .party-main {
+      max-width: 1200px;
+      padding-bottom: 2rem;
+    }
+
+    .party-controls,
+    .party-teams,
+    .party-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .party-controls label,
+    .party-team {
+      font-size: 1.15rem;
+      font-weight: bold;
+    }
+
+    .party-controls select,
+    .party-controls input,
+    .party-team input,
+    .party-editor textarea {
+      max-width: 100%;
+      padding: 0.6rem;
+      border: 2px solid #9aa8b5;
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    .party-team {
+      flex: 1 1 250px;
+      padding: 1rem;
+      background: #f4f7f6;
+      border: 3px solid transparent;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .party-team.active {
+      border-color: #e67e22;
+    }
+
+    .party-team input {
+      width: 100%;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .party-score {
+      margin: 0.3rem 0 0;
+      color: #1b6ca8;
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .party-timer {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 900;
+      line-height: 1.1;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .party-status {
+      min-height: 1.6em;
+      margin: 0.3rem 0 1rem;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .party-card {
+      display: flex;
+      min-height: 34vh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 1rem 0;
+      padding: clamp(1rem, 4vw, 3rem);
+      background: #e8f4f8;
+      border: 4px solid #1b6ca8;
+      border-radius: 16px;
+      text-align: center;
+    }
+
+    .party-word {
+      margin: 0;
+      color: #123d5c;
+      font-size: clamp(3rem, 11vw, 8rem);
+      font-weight: 900;
+      line-height: 1.05;
+      overflow-wrap: anywhere;
+    }
+
+    .party-card.is-hotseat .party-word {
+      font-size: clamp(4rem, 15vw, 11rem);
+    }
+
+    .party-forbidden {
+      margin: 1.4rem 0 0;
+      color: #8c2525;
+      font-size: clamp(1.3rem, 3vw, 2rem);
+      font-weight: bold;
+    }
+
+    .party-actions button,
+    .party-start,
+    .party-finish,
+    .party-next-team,
+    .party-modal button,
+    .party-editor button,
+    .party-editor-toggle {
+      min-width: 190px;
+      min-height: 76px;
+      margin: 0;
+      padding: 0.8rem 1.2rem;
+      border: 0;
+      border-radius: 12px;
+      color: #fff;
+      font: inherit;
+      font-size: clamp(1.3rem, 3vw, 2rem);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .party-editor-toggle,
+    .party-editor button {
+      background: #454f59;
+    }
+
+    .party-editor {
+      margin: 0 0 1.2rem;
+      padding: 1.2rem;
+      background: #f4f7f6;
+      border-radius: 12px;
+    }
+
+    .party-editor label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: bold;
+    }
+
+    .party-editor textarea {
+      display: block;
+      width: 100%;
+      min-height: 16rem;
+      margin-bottom: 1rem;
+      font-family: var(--font-testo);
+      line-height: 1.45;
+    }
+
+    .party-editor p {
+      margin-top: 0;
+    }
+
+    .party-correct {
+      background: #237a43;
+    }
+
+    .party-pass {
+      background: #b94136;
+    }
+
+    .party-start,
+    .party-next-team {
+      background: #1b6ca8;
+    }
+
+    .party-finish {
+      display: block;
+      margin: 1rem auto 0;
+      background: #454f59;
+    }
+
+    .party-actions button:focus-visible,
+    .party-start:focus-visible,
+    .party-finish:focus-visible,
+    .party-next-team:focus-visible,
+    .party-controls :focus-visible,
+    .party-team input:focus-visible,
+    .party-editor :focus-visible {
+      outline: 4px solid #e67e22;
+      outline-offset: 3px;
+    }
+
+    .party-modal[hidden],
+    [hidden] {
+      display: none !important;
+    }
+
+    .party-modal {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      background: rgba(15, 25, 35, 0.88);
+    }
+
+    .party-modal-content {
+      width: min(900px, 100%);
+      padding: clamp(1.5rem, 5vw, 4rem);
+      background: #fff;
+      border-radius: 18px;
+      text-align: center;
+    }
+
+    .party-modal h2 {
+      font-size: clamp(2rem, 6vw, 4rem);
+    }
+
+    .party-modal p {
+      font-size: clamp(1.5rem, 4vw, 3rem);
+      font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+      .party-header .contenitore {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .party-card {
+        min-height: 28vh;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="intestazione party-header">
+    <div class="contenitore">
+      <h1>🎲 Party games</h1>
+      <a href="index.html">← Torna alla lezione</a>
+    </div>
+  </header>
+
+  <main class="contenitore party-main">
+    <section class="scheda" aria-label="Impostazioni e punteggio">
+      <div class="party-controls">
+        <label for="game-mode">Gioco
+          <select id="game-mode">
+            <option value="taboo">Taboo</option>
+            <option value="mimo">Mimo</option>
+            <option value="hotseat">Hot seat</option>
+          </select>
+        </label>
+        <label for="timer-setting">Durata turno (secondi)
+          <input id="timer-setting" type="number" min="5" max="600" step="5" value="60">
+        </label>
+      </div>
+
+      <button type="button" class="party-editor-toggle" id="toggle-editor-button"
+        aria-expanded="false" aria-controls="word-editor">✏️ Modifica le parole</button>
+      <div class="party-editor" id="word-editor" hidden>
+        <label for="word-list-input">Una parola per riga. Dopo i due punti puoi inserire le parole vietate, separate da virgole.</label>
+        <p>Esempio: <strong>console: Senato, Roma, eletto</strong></p>
+        <textarea id="word-list-input" spellcheck="false"></textarea>
+        <div class="party-actions">
+          <button type="button" id="save-words-button">💾 Salva le parole</button>
+          <button type="button" id="restore-words-button">↩ Torna alla lista originale</button>
+        </div>
+      </div>
+
+      <div class="party-teams">
+        <div class="party-team active" id="team-card-0">
+          <label for="team-name-0">Squadra 1</label>
+          <input id="team-name-0" type="text" value="Squadra 1" maxlength="30" aria-label="Nome squadra 1">
+          <p class="party-score" id="score-0" aria-label="Punteggio squadra 1">0</p>
+        </div>
+        <div class="party-team" id="team-card-1">
+          <label for="team-name-1">Squadra 2</label>
+          <input id="team-name-1" type="text" value="Squadra 2" maxlength="30" aria-label="Nome squadra 2">
+          <p class="party-score" id="score-1" aria-label="Punteggio squadra 2">0</p>
+        </div>
+      </div>
+
+      <p class="party-timer" id="timer" role="timer" aria-live="off">01:00</p>
+      <p class="party-status" id="status" role="status" aria-live="polite">Pronti? Avvia il turno!</p>
+
+      <div class="party-card" id="game-card" aria-live="polite">
+        <p class="party-word" id="prompt-word"></p>
+        <p class="party-forbidden" id="forbidden-words"></p>
+      </div>
+
+      <div class="party-actions">
+        <button type="button" class="party-correct" id="correct-button">✅ Indovinata</button>
+        <button type="button" class="party-pass" id="pass-button">⏭️ Passo</button>
+      </div>
+      <div class="party-actions">
+        <button type="button" class="party-start" id="start-button">▶ Avvia il turno</button>
+        <button type="button" class="party-next-team" id="next-team-button">Cambia squadra</button>
+      </div>
+      <button type="button" class="party-finish" id="finish-button">🏁 Fine partita</button>
+    </section>
+  </main>
+
+  <div class="party-modal" id="result-modal" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+    <div class="party-modal-content">
+      <h2 id="result-title">Partita conclusa!</h2>
+      <p id="winner-message"></p>
+      <button type="button" class="party-start" id="close-result-button">Gioca ancora</button>
+    </div>
+  </div>
+
+  <script src="parole.js"></script>
+  <script>
+    const gameMode = document.getElementById('game-mode');
+    const timerSetting = document.getElementById('timer-setting');
+    const timerDisplay = document.getElementById('timer');
+    const statusDisplay = document.getElementById('status');
+    const wordDisplay = document.getElementById('prompt-word');
+    const forbiddenDisplay = document.getElementById('forbidden-words');
+    const gameCard = document.getElementById('game-card');
+    const startButton = document.getElementById('start-button');
+    const resultModal = document.getElementById('result-modal');
+    const wordEditor = document.getElementById('word-editor');
+    const wordListInput = document.getElementById('word-list-input');
+    const toggleEditorButton = document.getElementById('toggle-editor-button');
+    const customWordsKey = 'partyGamesParolePersonalizzate';
+    let activeTeam = 0;
+    let scores = [0, 0];
+    let secondsLeft = 60;
+    let timerId = null;
+    let previousPrompt = '';
+    let activeWords = paroleChiave;
+
+    function formatWordList(words) {
+      return words.map(item => {
+        const forbidden = item.vietate && item.vietate.length
+          ? `: ${item.vietate.join(', ')}`
+          : '';
+        return `${item.parola}${forbidden}`;
+      }).join('\n');
+    }
+
+    function parseWordList(text) {
+      const words = [];
+      const lines = text.split(/\r?\n/);
+      for (let index = 0; index < lines.length; index++) {
+        const line = lines[index].trim();
+        if (!line) continue;
+        const separator = line.indexOf(':');
+        const word = (separator === -1 ? line : line.slice(0, separator)).trim();
+        if (!word) {
+          return { error: `Riga ${index + 1}: inserisci una parola prima dei due punti.` };
+        }
+        const forbiddenText = separator === -1 ? '' : line.slice(separator + 1);
+        const forbidden = forbiddenText.split(',').map(value => value.trim()).filter(Boolean);
+        words.push({ parola: word, vietate: forbidden });
+      }
+      if (!words.length) {
+        return { error: 'Inserisci almeno una parola prima di salvare.' };
+      }
+      return { words };
+    }
+
+    function teamName(team) {
+      return document.getElementById(`team-name-${team}`).value.trim() || `Squadra ${team + 1}`;
+    }
+
+    function updateTeams() {
+      for (let team = 0; team < 2; team++) {
+        document.getElementById(`team-card-${team}`).classList.toggle('active', team === activeTeam);
+        document.getElementById(`score-${team}`).textContent = scores[team];
+        document.getElementById(`score-${team}`).setAttribute('aria-label', `Punteggio ${teamName(team)}`);
+      }
+    }
+
+    function formatTime(seconds) {
+      return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+    }
+
+    function playEndSound() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      const audio = new AudioContextClass();
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      oscillator.type = 'sine';
+      oscillator.frequency.value = 880;
+      gain.gain.setValueAtTime(0.25, audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.8);
+      oscillator.connect(gain);
+      gain.connect(audio.destination);
+      oscillator.start();
+      oscillator.stop(audio.currentTime + 0.8);
+      oscillator.addEventListener('ended', () => audio.close());
+    }
+
+    function drawPrompt() {
+      let item;
+      let prompt;
+      if (gameMode.value === 'mimo') {
+        const actions = typeof azioniMimo !== 'undefined' ? azioniMimo : [];
+        if (!actions.length) {
+          statusDisplay.textContent = 'Non sono state trovate azioni per il Mimo.';
+          return;
+        }
+        do {
+          prompt = actions[Math.floor(Math.random() * actions.length)];
+        } while (actions.length > 1 && prompt === previousPrompt);
+        previousPrompt = prompt;
+        forbiddenDisplay.textContent = '';
+      } else {
+        const words = activeWords;
+        if (!words.length) {
+          statusDisplay.textContent = 'Non sono state trovate parole in parole.js.';
+          return;
+        }
+        do {
+          item = words[Math.floor(Math.random() * words.length)];
+        } while (words.length > 1 && item.parola === previousPrompt);
+        prompt = item.parola;
+        previousPrompt = prompt;
+        forbiddenDisplay.textContent = gameMode.value === 'taboo'
+          ? (item.vietate && item.vietate.length ? `🚫 Vietate: ${item.vietate.join(' • ')}` : '')
+          : '';
+      }
+      wordDisplay.textContent = prompt;
+      gameCard.classList.toggle('is-hotseat', gameMode.value === 'hotseat');
+      statusDisplay.textContent = gameMode.value === 'hotseat'
+        ? 'Lo studente si mette di spalle: la classe dà indizi con le domande!'
+        : `Tocca a ${teamName(activeTeam)}.`;
+    }
+
+    function stopTimer(message) {
+      window.clearInterval(timerId);
+      timerId = null;
+      startButton.textContent = '▶ Avvia il turno';
+      startButton.disabled = false;
+      document.getElementById('correct-button').disabled = true;
+      document.getElementById('pass-button').disabled = true;
+      statusDisplay.textContent = message;
+      playEndSound();
+    }
+
+    function startTimer() {
+      if (timerId !== null) return;
+      const chosenDuration = Number(timerSetting.value);
+      secondsLeft = Number.isFinite(chosenDuration)
+        ? Math.min(600, Math.max(5, Math.floor(chosenDuration)))
+        : 60;
+      timerSetting.value = secondsLeft;
+      timerDisplay.textContent = formatTime(secondsLeft);
+      startButton.disabled = true;
+      document.getElementById('correct-button').disabled = false;
+      document.getElementById('pass-button').disabled = false;
+      statusDisplay.textContent = `Tocca a ${teamName(activeTeam)}!`;
+      timerId = window.setInterval(() => {
+        secondsLeft--;
+        timerDisplay.textContent = formatTime(secondsLeft);
+        if (secondsLeft <= 0) {
+          stopTimer(`Tempo scaduto! ${teamName(activeTeam)} ha ${scores[activeTeam]} punti.`);
+        }
+      }, 1000);
+    }
+
+    function nextPrompt() {
+      drawPrompt();
+    }
+
+    function markCorrect() {
+      if (timerId === null) return;
+      scores[activeTeam]++;
+      updateTeams();
+      nextPrompt();
+    }
+
+    function passPrompt() {
+      if (timerId !== null) nextPrompt();
+    }
+
+    function changeTeam() {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+      activeTeam = 1 - activeTeam;
+      updateTeams();
+      secondsLeft = Math.min(600, Math.max(5, Math.floor(Number(timerSetting.value) || 60)));
+      timerDisplay.textContent = formatTime(secondsLeft);
+      document.getElementById('correct-button').disabled = true;
+      document.getElementById('pass-button').disabled = true;
+      startButton.disabled = false;
+      startButton.textContent = '▶ Avvia il turno';
+      drawPrompt();
+    }
+
+    function finishGame() {
+      if (timerId !== null) {
+        window.clearInterval(timerId);
+        timerId = null;
+      }
+      const message = scores[0] === scores[1]
+        ? `Pareggio! ${scores[0]} punti a testa.`
+        : `${teamName(scores[0] > scores[1] ? 0 : 1)} vince con ${Math.max(...scores)} punti!`;
+      document.getElementById('winner-message').textContent = message;
+      resultModal.hidden = false;
+      document.getElementById('close-result-button').focus();
+    }
+
+    function restartGame() {
+      window.clearInterval(timerId);
+      timerId = null;
+      activeTeam = 0;
+      scores = [0, 0];
+      secondsLeft = Math.min(600, Math.max(5, Math.floor(Number(timerSetting.value) || 60)));
+      timerDisplay.textContent = formatTime(secondsLeft);
+      document.getElementById('correct-button').disabled = true;
+      document.getElementById('pass-button').disabled = true;
+      startButton.disabled = false;
+      startButton.textContent = '▶ Avvia il turno';
+      resultModal.hidden = true;
+      updateTeams();
+      drawPrompt();
+    }
+
+    function showWordEditor() {
+      const opening = wordEditor.hidden;
+      if (opening) wordListInput.value = formatWordList(activeWords);
+      wordEditor.hidden = !opening;
+      toggleEditorButton.setAttribute('aria-expanded', String(opening));
+      if (opening) wordListInput.focus();
+    }
+
+    function saveWordList() {
+      const result = parseWordList(wordListInput.value);
+      if (result.error) {
+        statusDisplay.textContent = result.error;
+        wordListInput.focus();
+        return;
+      }
+      try {
+        localStorage.setItem(customWordsKey, wordListInput.value);
+      } catch (error) {
+        statusDisplay.textContent = 'Impossibile salvare le parole in questo browser.';
+        return;
+      }
+      activeWords = result.words;
+      previousPrompt = '';
+      drawPrompt();
+      statusDisplay.textContent = 'Lista personalizzata salvata in questo browser.';
+    }
+
+    function restoreOriginalWords() {
+      try {
+        localStorage.removeItem(customWordsKey);
+      } catch (error) {
+        statusDisplay.textContent = 'Impossibile rimuovere la lista salvata da questo browser.';
+        return;
+      }
+      activeWords = paroleChiave;
+      wordListInput.value = formatWordList(activeWords);
+      previousPrompt = '';
+      drawPrompt();
+      statusDisplay.textContent = 'Ripristinata la lista originale.';
+    }
+
+    function loadSavedWords() {
+      let savedWords;
+      try {
+        savedWords = localStorage.getItem(customWordsKey);
+      } catch (error) {
+        return 'Impossibile leggere le parole salvate in questo browser.';
+      }
+      if (savedWords === null) return '';
+      const result = parseWordList(savedWords);
+      if (result.error) {
+        return `La lista salvata non è valida: ${result.error}`;
+      }
+      activeWords = result.words;
+      return '';
+    }
+
+    toggleEditorButton.addEventListener('click', showWordEditor);
+    document.getElementById('save-words-button').addEventListener('click', saveWordList);
+    document.getElementById('restore-words-button').addEventListener('click', restoreOriginalWords);
+    document.getElementById('correct-button').addEventListener('click', markCorrect);
+    document.getElementById('pass-button').addEventListener('click', passPrompt);
+    document.getElementById('next-team-button').addEventListener('click', changeTeam);
+    document.getElementById('finish-button').addEventListener('click', finishGame);
+    startButton.addEventListener('click', startTimer);
+    document.getElementById('close-result-button').addEventListener('click', restartGame);
+    gameMode.addEventListener('change', drawPrompt);
+    document.getElementById('team-name-0').addEventListener('input', updateTeams);
+    document.getElementById('team-name-1').addEventListener('input', updateTeams);
+    timerSetting.addEventListener('change', () => {
+      if (timerId === null) {
+        secondsLeft = Math.min(600, Math.max(5, Math.floor(Number(timerSetting.value) || 60)));
+        timerSetting.value = secondsLeft;
+        timerDisplay.textContent = formatTime(secondsLeft);
+      }
+    });
+
+    document.getElementById('correct-button').disabled = true;
+    document.getElementById('pass-button').disabled = true;
+    const savedWordsError = loadSavedWords();
+    updateTeams();
+    drawPrompt();
+    if (savedWordsError) statusDisplay.textContent = savedWordsError;
+  </script>
+</body>
+</html>

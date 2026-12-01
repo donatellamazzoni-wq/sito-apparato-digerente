@@ -1,0 +1,278 @@
+/* =========================================================
+   VARIABILI CSS: modifica qui colori e font per tutto il sito
+   ========================================================= */
+:root {
+  --sfondo: #f4f7f6;
+  --testo: #1f2933;
+  --primario: #1b6ca8;
+  --accento: #e67e22;
+  --font-titoli: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  --font-testo: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* =========================================================
+   IMPOSTAZIONI GENERALI E LEGGIBILITÀ
+   ========================================================= */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--sfondo);
+  color: var(--testo);
+  font-family: var(--font-testo);
+  font-size: 19px; /* Testo grande e ad alta leggibilità */
+  line-height: 1.65;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-titoli);
+  color: var(--primario);
+  margin-top: 0;
+}
+
+h1 {
+  font-size: 2.3rem;
+  color: #ffffff;
+  margin-bottom: 0.5rem;
+}
+
+h2 {
+  font-size: 1.6rem;
+  border-bottom: 3px solid var(--accento);
+  padding-bottom: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.contenitore {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* =========================================================
+   INTESTAZIONE
+   ========================================================= */
+.intestazione {
+  background-color: var(--primario);
+  color: #ffffff;
+  padding: 2.5rem 0;
+  margin-bottom: 2rem;
+}
+
+.etichetta-materia {
+  display: inline-block;
+  background-color: var(--accento);
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 0.95rem;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 0.8rem;
+}
+
+.introduzione {
+  font-size: 1.15rem;
+  max-width: 780px;
+  margin-bottom: 0;
+}
+
+/* =========================================================
+   SCHEDE DI CONTENUTO
+   ========================================================= */
+.scheda {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 1.8rem;
+  margin-bottom: 1.8rem;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+}
+
+.scheda-approfondimento {
+  border-left: 6px solid var(--accento);
+}
+
+ul, ol {
+  padding-left: 1.4rem;
+}
+
+li {
+  margin-bottom: 0.6rem;
+}
+
+/* Riquadro per gli esempi pratici */
+.box-esempio {
+  background-color: var(--sfondo);
+  border-left: 4px solid var(--primario);
+  padding: 1rem 1.2rem;
+  border-radius: 0 8px 8px 0;
+  margin-top: 1.2rem;
+}
+
+/* Riquadro verifica rapida nella sezione 4 */
+.verifica-rapida {
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 1px dashed #cbd5e1;
+}
+
+/* =========================================================
+   PULSANTI E SOLUZIONI
+   ========================================================= */
+.btn-primario,
+.btn-secondario {
+  font-family: var(--font-testo);
+  font-size: 1rem;
+  font-weight: bold;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 0.8rem;
+  transition: opacity 0.2s ease;
+}
+
+.btn-primario {
+  background-color: var(--primario);
+  color: #ffffff;
+}
+
+.btn-secondario {
+  background-color: var(--accento);
+  color: #ffffff;
+}
+
+.btn-primario:hover,
+.btn-secondario:hover {
+  opacity: 0.9;
+}
+
+.box-soluzione {
+  margin-top: 1.2rem;
+  padding: 1.2rem;
+  background-color: #e8f4f8;
+  border: 2px solid var(--primario);
+  border-radius: 8px;
+}
+
+.nascosto {
+  display: none;
+}
+
+/* =========================================================
+   QUIZ A SCELTA MULTIPLA
+   ========================================================= */
+.domanda-quiz {
+  margin-bottom: 1.4rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.domanda-quiz label {
+  display: block;
+  margin: 0.5rem 0;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.domanda-quiz label:hover {
+  background-color: var(--sfondo);
+}
+
+.domanda-quiz input[type="radio"] {
+  transform: scale(1.25);
+  margin-right: 10px;
+}
+
+/* =========================================================
+   GRIGLIA PAROLE CHIAVE E PULSANTE AUDIO
+   ========================================================= */
+.griglia-parole {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 1.2rem;
+  margin-top: 1.2rem;
+}
+
+.card-parola {
+  background-color: var(--sfondo);
+  border: 1px solid #d9e2ec;
+  border-radius: 10px;
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.intestazione-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0.6rem;
+}
+
+.emoji-parola {
+  font-size: 1.7rem;
+}
+
+.intestazione-card h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  flex-grow: 1;
+}
+
+/* Pulsante altoparlante */
+.btn-audio {
+  background-color: #ffffff;
+  border: 2px solid var(--primario);
+  color: var(--primario);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.btn-audio:hover {
+  background-color: var(--primario);
+  color: #ffffff;
+}
+
+.definizione-parola {
+  font-size: 1rem;
+  margin: 0.5rem 0 1rem 0;
+}
+
+.taboo-box {
+  background-color: #ffffff;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.badge-vietata {
+  display: inline-block;
+  background-color: #fee2e2;
+  color: #991b1b;
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin: 3px 2px 0 0;
+  font-weight: 600;
+}
+
+/* =========================================================
+   PIÈ DI PAGINA
+   ========================================================= */
+.pie-di-pagina {
+  text-align: center;
+  padding: 1.5rem;
+  font-size: 0.95rem;
+  color: #52606d;
+}
