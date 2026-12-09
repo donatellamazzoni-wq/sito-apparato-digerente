@@ -24,6 +24,29 @@
 
   <main class="contenitore">
 
+    <section class="scheda" aria-labelledby="titolo-accesso">
+      <h2 id="titolo-accesso">Area studenti</h2>
+      <p>Accedi con il tuo ID e la tua password per svolgere il quiz e consultare i tuoi tentativi. Scegli un ID personale senza usare dati sensibili. Se dimentichi la password, chiedi aiuto al docente.</p>
+      <form id="form-accesso">
+        <p>
+          <label for="id-studente"><strong>ID studente</strong></label><br>
+          <input id="id-studente" name="username" type="text" minlength="3" maxlength="30"
+            pattern="[A-Za-z0-9._-]{3,30}" autocomplete="username" required
+            title="Usa da 3 a 30 lettere, numeri, punti, trattini o trattini bassi.">
+        </p>
+        <p>
+          <label for="password-studente"><strong>Password</strong></label><br>
+          <input id="password-studente" name="password" type="password" minlength="6"
+            autocomplete="current-password" required>
+        </p>
+        <button id="accedi-studente" type="submit" class="btn-primario">Accedi</button>
+        <button id="crea-account-studente" type="button" class="btn-secondario">Crea account</button>
+        <button id="esci-studente" type="button" class="btn-secondario nascosto">Esci</button>
+      </form>
+      <p id="stato-accesso" aria-live="polite">Per salvare e consultare i tentativi, accedi o crea un account.</p>
+      <div id="storico-tentativi" class="box-soluzione nascosto" aria-live="polite"></div>
+    </section>
+
     <!-- SEZIONE 1: COS'È LA DIGESTIONE -->
     <section class="scheda">
       <h2>1. Come funziona la digestione?</h2>
@@ -131,49 +154,14 @@
       </div>
     </section>
 
-    <!-- QUIZ A SCELTA MULTIPLA CON PUNTEGGIO -->
+    <!-- QUIZ SUGLI ERRORI PIU FREQUENTI -->
     <section class="scheda">
-      <h2>Quiz di verifica</h2>
-      <p>Metti alla prova quello che hai imparato. Scegli una risposta per ogni domanda e poi calcola il tuo punteggio.</p>
-
-      <form id="form-quiz">
-        <!-- Domanda 1 -->
-        <div class="domanda-quiz">
-          <p><strong>1. Come si chiama il cibo impastato con la saliva prima di essere ingoiato?</strong></p>
-          <label><input type="radio" name="q1" value="a"> Chimo</label>
-          <label><input type="radio" name="q1" value="b"> Bolo</label>
-          <label><input type="radio" name="q1" value="c"> Chilo</label>
-        </div>
-
-        <!-- Domanda 2 -->
-        <div class="domanda-quiz">
-          <p><strong>2. Qual è il compito principale dei villi intestinali?</strong></p>
-          <label><input type="radio" name="q2" value="a"> Produrre l'acido cloridrico</label>
-          <label><input type="radio" name="q2" value="b"> Triturare i cibi più duri</label>
-          <label><input type="radio" name="q2" value="c"> Assorbire i nutrienti per trasferirli nel sangue</label>
-        </div>
-
-        <!-- Domanda 3 -->
-        <div class="domanda-quiz">
-          <p><strong>3. Quale organo produce la bile per emulsionare i grassi?</strong></p>
-          <label><input type="radio" name="q3" value="a"> Il fegato</label>
-          <label><input type="radio" name="q3" value="b"> Lo stomaco</label>
-          <label><input type="radio" name="q3" value="c"> L'esofago</label>
-        </div>
-
-        <!-- Domanda 4 -->
-        <div class="domanda-quiz">
-          <p><strong>4. Dove avviene principalmente il riassorbimento dell'acqua?</strong></p>
-          <label><input type="radio" name="q4" value="a"> Nella faringe</label>
-          <label><input type="radio" name="q4" value="b"> Nell'intestino crasso</label>
-          <label><input type="radio" name="q4" value="c"> Nel pancreas</label>
-        </div>
-
-        <button type="button" class="btn-primario" onclick="calcolaPunteggio()">Verifica il punteggio</button>
-      </form>
-
-      <!-- Risultato del quiz -->
-      <div id="risultato-quiz" class="box-soluzione nascosto"></div>
+      <h2>Quiz sugli errori più frequenti</h2>
+      <p>Attenzione: scegli la formulazione corretta. Queste domande correggono gli errori più comuni degli studenti.</p>
+      <form id="form-quiz-errori"></form>
+      <button id="btn-verifica-quiz" type="button" class="btn-primario" onclick="calcolaPunteggioErrori()" disabled>Accedi per verificare e salvare</button>
+      <button type="button" class="btn-secondario" onclick="resetQuizErrori()">Ricomincia</button>
+      <div id="risultato-quiz-errori" class="box-soluzione nascosto" aria-live="polite"></div>
     </section>
 
     <!-- GLOSSARIO CON 20 PAROLE CHIAVE + AUDIO WEB SPEECH API -->
@@ -212,38 +200,145 @@
       }
     }
 
-    // 2. Calcola il punteggio del quiz a scelta multipla
-    function calcolaPunteggio() {
-      const risposteCorrette = {
-        q1: 'b',
-        q2: 'c',
-        q3: 'a',
-        q4: 'b'
-      };
+    // 2. Quiz sugli errori più frequenti:
+    // modifica i testi e le risposte in questo array.
+    const quizErrori = [
+      {
+        domanda: "Come si chiama il cibo ridotto in poltiglia nello stomaco?",
+        opzioni: ["Chimo", "Bolo", "Chilo"],
+        corretta: 0,
+        spiegazione: "Il bolo è in bocca/esofago, il chimo è nello stomaco e il chilo nell'intestino tenue."
+      },
+      {
+        domanda: "Chi produce la bile?",
+        opzioni: ["Il pancreas", "Lo stomaco", "Il fegato"],
+        corretta: 2,
+        spiegazione: "La bile è prodotta dal fegato; il pancreas produce il succo pancreatico."
+      },
+      {
+        domanda: "Qual è il compito principale dei villi intestinali?",
+        opzioni: ["Assorbire i nutrienti", "Produrre la bile", "Masticare il cibo"],
+        corretta: 0,
+        spiegazione: "I villi aumentano la superficie dell'intestino tenue e assorbono i nutrienti."
+      },
+      {
+        domanda: "Dove viene riassorbita soprattutto l'acqua?",
+        opzioni: ["Nell'intestino tenue", "Nell'intestino crasso", "Nello stomaco"],
+        corretta: 1,
+        spiegazione: "Nell'intestino crasso viene riassorbita l'acqua e si formano le feci."
+      },
+      {
+        domanda: "La ptialina trasforma:",
+        opzioni: ["Le proteine in amminoacidi", "L'amido in zuccheri semplici", "I grassi in goccioline"],
+        corretta: 1,
+        spiegazione: "La ptialina è presente nella saliva e inizia a digerire l'amido."
+      },
+      {
+        domanda: "Quale enzima dello stomaco digerisce soprattutto le proteine?",
+        opzioni: ["Ptialina", "Pepsina", "Bile"],
+        corretta: 1,
+        spiegazione: "La pepsina, presente nei succhi gastrici, inizia la digestione delle proteine."
+      },
+      {
+        domanda: "L'esofago:",
+        opzioni: ["Produce enzimi", "Trasporta il bolo verso lo stomaco", "Assorbe i nutrienti"],
+        corretta: 1,
+        spiegazione: "L'esofago è un canale muscolare che porta il bolo allo stomaco."
+      },
+      {
+        domanda: "La digestione meccanica:",
+        opzioni: ["Usa solo enzimi", "Tritura o rimescola il cibo", "Trasforma il cibo direttamente in sangue"],
+        corretta: 1,
+        spiegazione: "La digestione meccanica frantuma e rimescola il cibo; gli enzimi intervengono in quella chimica."
+      }
+    ];
 
+    function mostraQuizErrori() {
+      const form = document.getElementById('form-quiz-errori');
+      form.innerHTML = quizErrori.map((item, indice) => {
+        const opzioni = item.opzioni.map((opzione, valore) => `
+          <label>
+            <input type="radio" name="errore-${indice}" value="${valore}">
+            ${opzione}
+          </label>
+        `).join('');
+
+        return `
+          <div class="domanda-quiz" data-domanda="${indice}">
+            <p><strong>${indice + 1}. ${item.domanda}</strong></p>
+            ${opzioni}
+            <span class="correzione nascosto"></span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function calcolaPunteggioErrori() {
       let punteggio = 0;
-      const totale = Object.keys(risposteCorrette).length;
+      let risposteMancanti = 0;
+      const risposte = [];
 
-      for (let domanda in risposteCorrette) {
-        const selezionata = document.querySelector(`input[name="${domanda}"]:checked`);
-        if (selezionata && selezionata.value === risposteCorrette[domanda]) {
+      quizErrori.forEach((item, indice) => {
+        const contenitore = document.querySelector(`[data-domanda="${indice}"]`);
+        const selezionata = document.querySelector(`input[name="errore-${indice}"]:checked`);
+        const etichette = contenitore.querySelectorAll('label');
+        const correzione = contenitore.querySelector('.correzione');
+
+        etichette.forEach((etichetta, valore) => {
+          etichetta.classList.remove('risposta-esatta', 'risposta-sbagliata');
+          if (valore === item.corretta) etichetta.classList.add('risposta-esatta');
+          if (selezionata && valore === Number(selezionata.value) && valore !== item.corretta) {
+            etichetta.classList.add('risposta-sbagliata');
+          }
+        });
+
+        if (!selezionata) {
+          risposteMancanti++;
+        } else if (Number(selezionata.value) === item.corretta) {
           punteggio++;
         }
-      }
 
-      const boxRisultato = document.getElementById('risultato-quiz');
+        risposte.push({
+          domanda: item.domanda,
+          risposta: selezionata ? item.opzioni[Number(selezionata.value)] : null,
+          corretta: item.opzioni[item.corretta],
+          esatta: Boolean(selezionata) && Number(selezionata.value) === item.corretta
+        });
+
+        correzione.textContent = item.spiegazione;
+        correzione.classList.remove('nascosto');
+      });
+
+      const boxRisultato = document.getElementById('risultato-quiz-errori');
       boxRisultato.classList.remove('nascosto');
 
       let messaggio = '';
-      if (punteggio === totale) {
-        messaggio = 'Ottimo lavoro! Hai risposto correttamente a tutte le domande.';
-      } else if (punteggio >= 2) {
-        messaggio = 'Buon risultato! Rileggi le parti in cui hai avuto qualche dubbio.';
+      if (risposteMancanti > 0) {
+        messaggio = `Risposte mancanti: ${risposteMancanti}.`;
+      } else if (punteggio === quizErrori.length) {
+        messaggio = 'Hai individuato tutti gli errori frequenti!';
+      } else if (punteggio >= 6) {
+        messaggio = 'Ottimo risultato: rileggi ancora le risposte evidenziate in rosso.';
       } else {
-        messaggio = 'Riprova! Rileggi con calma le schede qui sopra e rifai il test.';
+        messaggio = 'Rileggi le schede della lezione e riprova.';
       }
 
-      boxRisultato.innerHTML = `<strong>Hai totalizzato ${punteggio} su ${totale}!</strong><br>${messaggio}`;
+      boxRisultato.innerHTML = `<strong>Hai totalizzato ${punteggio} su ${quizErrori.length}.</strong><br>${messaggio}`;
+
+      if (typeof window.salvaTentativoQuiz === 'function') {
+        window.salvaTentativoQuiz(risposte, punteggio);
+      }
+    }
+
+    function resetQuizErrori() {
+      document.getElementById('form-quiz-errori').reset();
+      document.querySelectorAll('#form-quiz-errori .domanda-quiz').forEach(contenitore => {
+        contenitore.querySelectorAll('label').forEach(etichetta => {
+          etichetta.classList.remove('risposta-esatta', 'risposta-sbagliata');
+        });
+        contenitore.querySelector('.correzione').classList.add('nascosto');
+      });
+      document.getElementById('risultato-quiz-errori').classList.add('nascosto');
     }
 
     // 3. Legge ad alta voce una parola usando la Web Speech API in italiano
@@ -306,8 +401,183 @@
       });
     }
 
-    // Avvia la creazione delle parole chiave appena la pagina è pronta
-    document.addEventListener('DOMContentLoaded', mostraParoleChiave);
+    // Avvia la creazione dei contenuti dinamici appena la pagina è pronta
+    document.addEventListener('DOMContentLoaded', () => {
+      mostraParoleChiave();
+      mostraQuizErrori();
+    });
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      createUserWithEmailAndPassword,
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      addDoc,
+      collection,
+      getDocs,
+      getFirestore,
+      orderBy,
+      query,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDEgSjO8eQj-2ocEvGZsd2va2dxILCj1WY",
+      authDomain: "apparato-digerente-6aae5.firebaseapp.com",
+      projectId: "apparato-digerente-6aae5",
+      storageBucket: "apparato-digerente-6aae5.firebasestorage.app",
+      messagingSenderId: "1065489327541",
+      appId: "1:1065489327541:web:44be4dbfe0033b8894a5fc"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const formAccesso = document.getElementById('form-accesso');
+    const campoId = document.getElementById('id-studente');
+    const campoPassword = document.getElementById('password-studente');
+    const statoAccesso = document.getElementById('stato-accesso');
+    const storicoTentativi = document.getElementById('storico-tentativi');
+    const pulsanteQuiz = document.getElementById('btn-verifica-quiz');
+    let utenteCorrente = null;
+
+    function emailInterna(idStudente) {
+      return `studente_${idStudente.toLowerCase()}@apparato-digerente-6aae5.firebaseapp.com`;
+    }
+
+    function mostraErroreAccesso(errore) {
+      const messaggi = {
+        'auth/email-already-in-use': 'Questo ID è già stato scelto. Prova ad accedere.',
+        'auth/invalid-credential': 'ID o password non corretti.',
+        'auth/weak-password': 'La password deve contenere almeno 6 caratteri.',
+        'auth/too-many-requests': 'Troppi tentativi. Riprova più tardi.'
+      };
+      statoAccesso.textContent = messaggi[errore.code] || `Operazione non riuscita: ${errore.message}`;
+    }
+
+    formAccesso.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+      const idStudente = campoId.value.trim();
+      const password = campoPassword.value;
+      statoAccesso.textContent = 'Accesso in corso...';
+
+      try {
+        await signInWithEmailAndPassword(auth, emailInterna(idStudente), password);
+        campoPassword.value = '';
+      } catch (errore) {
+        mostraErroreAccesso(errore);
+      }
+    });
+
+    document.getElementById('crea-account-studente').addEventListener('click', async () => {
+      if (!formAccesso.reportValidity()) return;
+
+      const idStudente = campoId.value.trim();
+      const password = campoPassword.value;
+      statoAccesso.textContent = 'Creazione account in corso...';
+
+      try {
+        await createUserWithEmailAndPassword(auth, emailInterna(idStudente), password);
+        campoPassword.value = '';
+      } catch (errore) {
+        mostraErroreAccesso(errore);
+      }
+    });
+
+    document.getElementById('esci-studente').addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+      } catch (errore) {
+        statoAccesso.textContent = `Impossibile uscire: ${errore.message}`;
+      }
+    });
+
+    function aggiungiTesto(contenitore, tag, testo) {
+      const elemento = document.createElement(tag);
+      elemento.textContent = testo;
+      contenitore.appendChild(elemento);
+      return elemento;
+    }
+
+    async function caricaTentativi(utente) {
+      storicoTentativi.replaceChildren();
+      aggiungiTesto(storicoTentativi, 'h3', 'I tuoi tentativi');
+
+      try {
+        const tentativiRef = collection(db, 'studenti', utente.uid, 'tentativi');
+        const risultati = await getDocs(query(tentativiRef, orderBy('creatoIl', 'desc')));
+
+        if (risultati.empty) {
+          aggiungiTesto(storicoTentativi, 'p', 'Non hai ancora salvato tentativi.');
+          return;
+        }
+
+        risultati.forEach((documento) => {
+          const tentativo = documento.data();
+          const sezione = document.createElement('section');
+          const data = tentativo.creatoIl?.toDate().toLocaleString('it-IT') || 'Data non disponibile';
+          aggiungiTesto(sezione, 'h4', `${data} — Punteggio: ${tentativo.punteggio}/${tentativo.totale}`);
+
+          (tentativo.risposte || []).forEach((risposta, indice) => {
+            const scelta = risposta.risposta || 'Nessuna risposta';
+            const esito = risposta.esatta ? 'Corretta' : `Corretta: ${risposta.corretta}`;
+            aggiungiTesto(sezione, 'p', `${indice + 1}. ${risposta.domanda} — Hai risposto: ${scelta}. ${esito}.`);
+          });
+
+          storicoTentativi.appendChild(sezione);
+        });
+      } catch (errore) {
+        storicoTentativi.replaceChildren();
+        aggiungiTesto(storicoTentativi, 'p', `Impossibile caricare i tentativi: ${errore.message}`);
+      }
+    }
+
+    window.salvaTentativoQuiz = async (risposte, punteggio) => {
+      if (!utenteCorrente) {
+        statoAccesso.textContent = 'Accedi prima di verificare e salvare il quiz.';
+        return;
+      }
+
+      statoAccesso.textContent = 'Salvataggio del tentativo...';
+      try {
+        await addDoc(collection(db, 'studenti', utenteCorrente.uid, 'tentativi'), {
+          risposte,
+          punteggio,
+          totale: risposte.length,
+          creatoIl: serverTimestamp()
+        });
+        statoAccesso.textContent = 'Tentativo salvato. Solo tu puoi consultare i tuoi risultati.';
+        await caricaTentativi(utenteCorrente);
+      } catch (errore) {
+        statoAccesso.textContent = `Il tentativo non è stato salvato: ${errore.message}`;
+      }
+    };
+
+    onAuthStateChanged(auth, async (utente) => {
+      utenteCorrente = utente;
+      pulsanteQuiz.disabled = !utente;
+      pulsanteQuiz.textContent = utente ? 'Verifica il punteggio e salva' : 'Accedi per verificare e salvare';
+      document.getElementById('accedi-studente').classList.toggle('nascosto', Boolean(utente));
+      document.getElementById('crea-account-studente').classList.toggle('nascosto', Boolean(utente));
+      document.getElementById('esci-studente').classList.toggle('nascosto', !utente);
+      campoId.disabled = Boolean(utente);
+      campoPassword.disabled = Boolean(utente);
+      storicoTentativi.classList.toggle('nascosto', !utente);
+
+      if (utente) {
+        const idStudente = utente.email.split('@')[0].replace(/^studente_/, '');
+        statoAccesso.textContent = `Hai effettuato l’accesso come ${idStudente}.`;
+        await caricaTentativi(utente);
+      } else {
+        storicoTentativi.replaceChildren();
+        statoAccesso.textContent = 'Per salvare e consultare i tentativi, accedi o crea un account.';
+      }
+    });
   </script>
 </body>
 </html>
