@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escape Room: Missione Apparato Digerente</title>
+  <style>
+    /* ==========================================================================
+       VARIABILI E RESET GENERALE
+       Ottimizzato per Chromebook (1366x768) e tablet/schermi touch
+       ========================================================================== */
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-hover: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #06b6d4;       /* Ciano scientifico */
+      --primary-dark: #0891b2;
+      --accent: #f59e0b;        /* Ambra / Lucchetto */
+      --success: #10b981;       /* Verde sblocco */
+      --danger: #ef4444;        /* Rosso errore */
+      --purple: #8b5cf6;
+      --border: #334155;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+      --font-sans: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top right, #1e293b, #0f172a 70%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    input {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       HEADER E BARRA DI STATO (HUD)
+       ========================================================================== */
+    header {
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge-info {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-box {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      font-size: 1rem;
+    }
+
+    .btn-icon {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--primary);
+    }
+
+    .btn-teacher {
+      background: rgba(139, 92, 246, 0.15);
+      color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-teacher:hover {
+      background: rgba(139, 92, 246, 0.3);
+    }
+
+    /* ==========================================================================
+       BARRA DI AVANZAMENTO STANZE
+       ========================================================================== */
+    .progress-wrapper {
+      max-width: 1100px;
+      width: 100%;
+      margin: 16px auto 0;
+      padding: 0 20px;
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      background: var(--bg-card);
+      padding: 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 8px 4px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .step.active {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: var(--primary);
+      color: var(--text-main);
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.25);
+    }
+
+    .step.completed {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: var(--success);
+      color: #6ee7b7;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      margin-bottom: 4px;
+      font-size: 0.75rem;
+    }
+
+    .step.active .step-num {
+      background: var(--primary);
+      color: #0f172a;
+    }
+
+    .step.completed .step-num {
+      background: var(--success);
+      color: #0f172a;
+    }
+
+    /* ==========================================================================
+       CONTENITORE PRINCIPALE E SCHERMATE
+       ========================================================================== */
+    main {
+      flex: 1;
+      max-width: 1100px;
+      width: 100%;
+      margin: 18px auto 32px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* SCHERMATA INIZIALE (LOGIN) */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(6, 182, 212, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 2.2rem;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      background: linear-gradient(90deg, #ffffff, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      margin-bottom: 20px;
+    }
+
+    .form-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      padding: 24px;
+      border-radius: var(--radius);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg-dark);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #0f172a;
+      padding: 13px 22px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      width: 100%;
+      box-shadow: 0 4px 15px rgba(6, 182, 212, 0.35);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--success), #059669);
+      color: #0f172a;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), #d97706);
+      color: #0f172a;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       LAYOUT INTERNO DELLE STANZE
+       ========================================================================== */
+    .room-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+    }
+
+    .organ-svg-box {
+      width: 82px;
+      height: 82px;
+      min-width: 82px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 2px solid var(--primary);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.2);
+    }
+
+    .room-meta h2 {
+      font-size: 1.55rem;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .room-story {
+      background: rgba(6, 182, 212, 0.08);
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 0 10px 10px 0;
+      color: #e2e8f0;
+      font-size: 0.96rem;
+      margin-bottom: 22px;
+    }
+
+    /* BOX LUCCHETTO FINALE DI STANZA */
+    .padlock-panel {
+      margin-top: 26px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px dashed var(--accent);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .padlock-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .padlock-icon {
+      font-size: 2rem;
+      background: rgba(245, 158, 11, 0.15);
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--accent);
+    }
+
+    .padlock-input-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .code-input {
+      width: 170px;
+      padding: 11px 14px;
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      background: var(--bg-card);
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      color: #fde68a;
+    }
+
+    .code-input:focus {
+      outline: none;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.4);
+    }
+
+    .feedback-msg {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .feedback-msg.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: #fca5a5;
+    }
+
+    .feedback-msg.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--success);
+      color: #6ee7b7;
+    }
+
+    /* ==========================================================================
+       STILI SPECIFICI PER I 6 GIOCHI
+       ========================================================================== */
+
+    /* GIOCO 1: UNSCRAMBLE THE WORDS */
+    .unscramble-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .anagram-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .anagram-card.solved {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .scrambled-letters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .letter-tile {
+      background: #334155;
+      color: #38bdf8;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      border-bottom: 2px solid #0f172a;
+    }
+
+    .anagram-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .anagram-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .anagram-input {
+      flex: 1;
+      padding: 8px 10px;
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: white;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    /* GIOCO 2: SEQUENZA / RIORDINA I PASSAGGI */
+    .sequence-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .seq-item {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .seq-item:hover {
+      border-color: var(--primary);
+    }
+
+    .seq-pos {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .seq-text {
+      flex: 1;
+      font-size: 0.96rem;
+    }
+
+    .seq-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-move {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .btn-move:hover:not(:disabled) {
+      background: var(--primary);
+      color: #0f172a;
+    }
+
+    .btn-move:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    /* GIOCO 3: CRUCIVERBA INTERATTIVO */
+    .crossword-layout {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .cw-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 38px);
+      grid-template-rows: repeat(9, 38px);
+      gap: 3px;
+      background: #0f172a;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      justify-content: center;
+    }
+
+    .cw-cell-wrap {
+      position: relative;
+      width: 38px;
+      height: 38px;
+    }
+
+    .cw-black {
+      width: 38px;
+      height: 38px;
+      background: transparent;
+    }
+
+    .cw-input {
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: #f8fafc;
+      color: #0f172a;
+      border: 2px solid #cbd5e1;
+      border-radius: 6px;
+      caret-color: var(--primary);
+    }
+
+    .cw-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #e0f2fe;
+    }
+
+    .cw-input.special-cell {
+      background: #fef3c7;
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.35);
+    }
+
+    .cw-input.correct-cell {
+      background: #d1fae5;
+      border-color: var(--success);
+      color: #065f46;
+    }
+
+    .cw-num {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #334155;
+      pointer-events: none;
+    }
+
+    .cw-clues {
+      background: rgba(15, 23, 42, 0.6);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .cw-clues h4 {
+      color: var(--primary);
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+
+    .cw-clues h4:first-child {
+      margin-top: 0;
+    }
+
+    .cw-clues ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* GIOCO 4: ABBINAMENTI / COLLEGAMENTI */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-btn {
+      background: rgba(15, 23, 42, 0.75);
+      border: 2px solid var(--border);
+      color: var(--text-main);
+      padding: 14px 16px;
+      border-radius: 12px;
+      text-align: left;
+      justify-content: flex-start;
+      font-size: 0.95rem;
+      min-height: 58px;
+    }
+
+    .match-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+
+    .match-btn.selected {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.15);
+      color: #fde68a;
+    }
+
+    .match-btn.matched {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      cursor: default;
+    }
+
+    /* GIOCO 5: QUIZ SCELTA MULTIPLA */
+    .quiz-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 16px;
+    }
+
+    .quiz-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .quiz-q {
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #f1f5f9;
+      font-size: 0.98rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 8px;
+      text-align: left;
+      justify-content: flex-start;
+      font-size: 0.9rem;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--primary);
+    }
+
+    .quiz-opt.chosen {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: var(--primary);
+      color: #7dd3fc;
+    }
+
+    .quiz-opt.correct {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--success);
+      color: #6ee7b7;
+    }
+
+    .quiz-opt.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    /* GIOCO 6: COMPLETA IL TESTO (CLOZE) */
+    .cloze-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      font-size: 1.08rem;
+      line-height: 2.1;
+    }
+
+    .cloze-select {
+      background: var(--bg-card);
+      color: #38bdf8;
+      border: 2px solid var(--primary);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 4px;
+      cursor: pointer;
+    }
+
+    .cloze-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       SCHERMATA FINALE E ATTESTATO STAMPABILE
+       ========================================================================== */
+    .certificate {
+      background: linear-gradient(135deg, #ffffff, #f1f5f9);
+      color: #0f172a;
+      border: 8px double #0891b2;
+      border-radius: 18px;
+      padding: 36px;
+      text-align: center;
+      max-width: 780px;
+      margin: 0 auto;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .cert-badge {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 14px;
+      background: #fef3c7;
+      border: 3px solid #f59e0b;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.6rem;
+    }
+
+    .cert-title {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: #0e7490;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .cert-student {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 2px solid #94a3b8;
+      display: inline-block;
+      padding: 4px 28px;
+      margin: 14px 0;
+    }
+
+    .cert-stats {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+
+    .cert-stat-box {
+      background: #e2e8f0;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       MODALE MODALITÀ DOCENTE
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--purple);
+      border-radius: 16px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .teacher-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    .teacher-table th,
+    .teacher-table td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+    }
+
+    .teacher-table th {
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--primary);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE E STAMPA
+       ========================================================================== */
+    @media (max-width: 860px) {
+      .intro-grid,
+      .crossword-layout,
+      .match-grid,
+      .quiz-list {
+        grid-template-columns: 1fr;
+      }
+      .stepper {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .cw-grid {
+        grid-template-columns: repeat(10, 31px);
+        grid-template-rows: repeat(9, 31px);
+      }
+      .cw-cell-wrap, .cw-black {
+        width: 31px;
+        height: 31px;
+      }
+    }
+
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      header, .progress-wrapper, .no-print {
+        display: none !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+      }
+      .certificate {
+        box-shadow: none !important;
+        border: 6px solid #0891b2 !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER / HUD DI GIOCO
+       ======================================================================== -->
+  <header>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 2a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="22"/>
+      </svg>
+      <span>BIO-ESCAPE: Apparato Digerente</span>
+    </div>
+
+    <div class="hud-controls">
+      <a class="btn-icon" href="index.html" title="Torna al sito principale">
+        🏠 Sito principale
+      </a>
+      <div id="hud-player" class="badge-info hidden">
+        <span>🧑‍🔬</span>
+        <span id="display-player-name">Squadra</span>
+      </div>
+      <div id="hud-roomcode" class="badge-info hidden">
+        <span>🔑</span>
+        <span id="display-room-code">---</span>
+      </div>
+      <div id="hud-timer" class="badge-info timer-box hidden">
+        <span>⏱️</span>
+        <span id="timer-value">00:00</span>
+      </div>
+      <button id="btn-sound" class="btn-icon" title="Attiva/Disattiva effetti sonori">
+        🔊 Audio ON
+      </button>
+      <button id="btn-teacher-open" class="btn-teacher" title="Area riservata all'insegnante">
+        👩‍🏫 Modalità Docente
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       BARRA DI AVANZAMENTO DELLE 6 STANZE
+       ======================================================================== -->
+  <div id="progress-container" class="progress-wrapper hidden">
+    <div class="stepper">
+      <div class="step" id="step-1">
+        <div class="step-num">1</div>
+        <span>La Bocca</span>
+      </div>
+      <div class="step" id="step-2">
+        <div class="step-num">2</div>
+        <span>Faringe &amp; Esofago</span>
+      </div>
+      <div class="step" id="step-3">
+        <div class="step-num">3</div>
+        <span>Lo Stomaco</span>
+      </div>
+      <div class="step" id="step-4">
+        <div class="step-num">4</div>
+        <span>Ghiandole &amp; Duodeno</span>
+      </div>
+      <div class="step" id="step-5">
+        <div class="step-num">5</div>
+        <span>Intestino Tenue</span>
+      </div>
+      <div class="step" id="step-6">
+        <div class="step-num">6</div>
+        <span>Intestino Crasso</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       CONTENITORE PRINCIPALE
+       ======================================================================== -->
+  <main>
+    <!-- 0. SCHERMATA INIZIALE DI ACCESSO -->
+    <section id="screen-login" class="card">
+      <div class="intro-grid">
+        <div>
+          <span class="hero-tag">🔬 Missione Scienze • Classe 2ª Media</span>
+          <h1 class="hero-title">Viaggio nel Corpo Umano: Fuga dall'Apparato Digerente!</h1>
+          <p class="hero-desc">
+            Siete stati miniaturizzati a bordo di una navicella biologica e ingeriti insieme a un boccone di cibo!
+            Per tornare nel mondo esterno dovrete attraversare <strong>6 stanze anatomiche</strong>, risolvere gli enigmi
+            scientifici di ogni organo e sbloccare i lucchetti digitali prima che scada il tempo della lezione.
+          </p>
+          <div style="display:flex; gap:14px; flex-wrap:wrap; color:#cbd5e1; font-size:0.9rem;">
+            <span>🧩 6 Sfide diverse</span>
+            <span>💻 Sincronizzato per Chromebook</span>
+            <span>🏆 Attestato finale</span>
+          </div>
+        </div>
+
+        <div class="form-box">
+          <h3 style="margin-bottom: 14px; color: var(--primary);">🚀 Accesso alla Missione</h3>
+          <div class="form-group">
+            <label for="input-student-name">Nome dello Studente o della Squadra</label>
+            <input type="text" id="input-student-name" class="form-control" placeholder="Es. Marco R. oppure Team Enzimi" maxlength="35" />
+          </div>
+          <div class="form-group">
+            <label for="input-room-code">Codice Stanza (fornito dall'insegnante)</label>
+            <input type="text" id="input-room-code" class="form-control" placeholder="Es. DIGERENTE2026" style="text-transform: uppercase; font-weight: 700; letter-spacing: 1px;" />
+            <small style="color: var(--text-muted); display:block; margin-top:5px;">
+              Suggerimento: usa il codice comunicato alla lavagna (es. <strong>DIGERENTE2026</strong> o <strong>BIOLOGIA2B</strong>).
+            </small>
+          </div>
+          <button id="btn-start-game" class="btn-primary">
+            🔓 Inizia la Missione
+          </button>
+          <div id="login-error" class="feedback-msg error"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTENITORE DINAMICO DELLE STANZE -->
+    <section id="screen-room" class="card hidden"></section>
+
+    <!-- SCHERMATA FINALE DI VITTORIA -->
+    <section id="screen-victory" class="card hidden">
+      <div class="certificate">
+        <div class="cert-badge">🏆</div>
+        <div class="cert-title">Attestato di Completamento</div>
+        <p style="color:#475569; font-weight:600;">Missione Scientifica: Escape Room sull'Apparato Digerente</p>
+        <p style="margin-top:16px; font-size:1.05rem;">Si certifica che lo studente / la squadra</p>
+        <div class="cert-student" id="cert-name">Nome Studente</div>
+        <p style="max-width:580px; margin:0 auto; color:#334155; font-size:0.98rem;">
+          ha superato con successo tutte le 6 stanze anatomiche dalla bocca all'intestino crasso,
+          conquistando il titolo ufficiale di <strong>Esperto dell'Apparato Digerente</strong>!
+        </p>
+        <div class="cert-stats">
+          <div class="cert-stat-box">⏱️ Tempo totale: <span id="cert-time">00:00</span></div>
+          <div class="cert-stat-box">🔑 Codice Stanza: <span id="cert-code">---</span></div>
+          <div class="cert-stat-box">⭐ Punteggio: 6 / 6 Stanze</div>
+        </div>
+        <p style="font-size:0.82rem; color:#64748b; margin-top:10px;">
+          Scienze Integrate • Scuola Secondaria di Primo Grado
+        </p>
+      </div>
+
+      <div class="no-print" style="display:flex; justify-content:center; gap:14px; margin-top:22px; flex-wrap:wrap;">
+        <button onclick="window.print()" class="btn-primary" style="width:auto;">
+          🖨️ Stampa o Salva Attestato (PDF)
+        </button>
+        <button id="btn-restart" class="btn-icon">
+          🔄 Gioca di nuovo
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       MODALE MODALITÀ DOCENTE (CODICE STANZA + SOLUZIONI)
+       ======================================================================== -->
+  <div id="teacher-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="color:#c4b5fd;">👩‍🏫 Pannello Docente &amp; Soluzioni</h3>
+        <button id="btn-teacher-close" class="btn-icon">✖ Chiudi</button>
+      </div>
+
+      <div id="teacher-auth-box">
+        <p style="color:var(--text-muted); margin-bottom:12px;">
+          Inserisci il PIN docente per visualizzare le soluzioni delle 6 stanze o personalizzare il codice stanza per la classe (PIN predefinito: <strong>1234</strong>).
+        </p>
+        <div style="display:flex; gap:10px; max-width:340px;">
+          <input type="password" id="teacher-pin-input" class="form-control" placeholder="PIN (es. 1234)" />
+          <button id="btn-teacher-unlock" class="btn-primary" style="width:auto;">Accedi</button>
+        </div>
+        <div id="teacher-pin-error" class="feedback-msg error"></div>
+      </div>
+
+      <div id="teacher-content-box" class="hidden">
+        <div style="background:rgba(15,23,42,0.8); padding:14px; border-radius:12px; border:1px solid var(--border); margin-bottom:16px;">
+          <label style="font-weight:700; display:block; margin-bottom:6px; color:var(--primary);">
+            🔑 Codice Stanza della Classe (Sincronizzato senza server)
+          </label>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:10px;">
+            Qualsiasi codice alfanumerico di almeno 4 caratteri è valido (es. <code>DIGERENTE2026</code>, <code>BIOLOGIA2B</code>, <code>SCIENZE2A</code>).
+            Tutti i Chromebook che inseriscono lo stesso codice ricevono esattamente lo stesso ordine mescolato delle sfide e gli stessi codici lucchetto!
+          </p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input type="text" id="teacher-custom-code" class="form-control" style="max-width:240px; text-transform:uppercase; font-weight:700;" value="DIGERENTE2026" />
+            <button id="btn-apply-teacher-code" class="btn-success">Usa questo codice ora</button>
+          </div>
+        </div>
+
+        <h4 style="color:var(--accent); margin-bottom:8px;">🗝️ Tabella Soluzioni e Codici Lucchetto</h4>
+        <table class="teacher-table">
+          <thead>
+            <tr>
+              <th>Stanza</th>
+              <th>Sfida</th>
+              <th>Soluzione Dettagliata</th>
+              <th>Codice Lucchetto</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. La Bocca</strong></td>
+              <td>Anagrammi</td>
+              <td>PTIALINA, MASTICAZIONE, SALIVA, BOLO, INCISIVI</td>
+              <td><strong>BOLO5</strong></td>
+            </tr>
+            <tr>
+              <td><strong>2. Faringe &amp; Esofago</strong></td>
+              <td>Sequenza</td>
+              <td>1. Spinta lingua → 2. Chiusura epiglottide → 3. Onde peristalsi → 4. Apertura cardias</td>
+              <td><strong>CARDIAS</strong></td>
+            </tr>
+            <tr>
+              <td><strong>3. Lo Stomaco</strong></td>
+              <td>Cruciverba</td>
+              <td>1O: PEPSINA, 2O: GASTRICO, 3O: CHIMO, 4V: PILORO, 5V: MUCO (caselle gialle: P-I-L-O)</td>
+              <td><strong>PILO4</strong></td>
+            </tr>
+            <tr>
+              <td><strong>4. Ghiandole &amp; Duodeno</strong></td>
+              <td>Abbinamenti</td>
+              <td>Fegato/Bile→grassi; Succo pancreatico→3 principi nutritivi; Cistifellea→serbatoio bile; Duodeno→primo tratto tenue</td>
+              <td><strong>BILE8</strong></td>
+            </tr>
+            <tr>
+              <td><strong>5. Intestino Tenue</strong></td>
+              <td>Quiz (4 dom.)</td>
+              <td>1: Aumentare superficie; 2: Chilo; 3: Vasi chiliferi (linfa); 4: Capillari sanguigni</td>
+              <td><strong>VILLI</strong></td>
+            </tr>
+            <tr>
+              <td><strong>6. Intestino Crasso</strong></td>
+              <td>Completa testo</td>
+              <td>acqua • sali minerali • flora batterica • retto</td>
+              <td><strong>ACQUA6</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       LOGICA JAVASCRIPT COMPLETA
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. SINTETIZZATORE AUDIO (WEB AUDIO API - ZERO FILE ESTERNI)
+       ======================================================================== */
+    const SoundFX = (() => {
+      let enabled = true;
+      let ctx = null;
+
+      function getCtx() {
+        if (!ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) ctx = new AudioContext();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function playTone(freq, type, duration, delay = 0, vol = 0.15) {
+        if (!enabled) return;
+        const audio = getCtx();
+        if (!audio) return;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audio.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audio.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(audio.currentTime + delay);
+        osc.stop(audio.currentTime + delay + duration);
+      }
+
+      return {
+        toggle() {
+          enabled = !enabled;
+          return enabled;
+        },
+        click() {
+          playTone(520, 'sine', 0.08, 0, 0.08);
+        },
+        error() {
+          playTone(180, 'sawtooth', 0.22, 0, 0.14);
+          playTone(140, 'sawtooth', 0.25, 0.15, 0.14);
+        },
+        success() {
+          playTone(523.25, 'triangle', 0.15, 0, 0.16);
+          playTone(659.25, 'triangle', 0.15, 0.12, 0.16);
+          playTone(783.99, 'triangle', 0.28, 0.24, 0.18);
+        },
+        victory() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((n, i) => playTone(n, 'triangle', 0.25, i * 0.14, 0.18));
+        }
+      };
+    })();
+
+    /* ========================================================================
+       2. GENERATORE PSEUDO-CASUALE DETERMINISTICO (SEED DA CODICE STANZA)
+       Permette a tutti i Chromebook con lo stesso codice stanza di avere
+       esattamente la stessa disposizione senza bisogno di un server!
+       ======================================================================== */
+    function createSeededRandom(seedStr) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return function () {
+        h += 0x6D2B79F5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function seededShuffle(array, rng) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /* ========================================================================
+       3. STATO GLOBALE DELL'APPLICAZIONE
+       ======================================================================== */
+    const state = {
+      studentName: '',
+      roomCode: '',
+      currentRoom: 1,
+      completedRooms: [],
+      startTime: null,
+      timerInterval: null,
+      elapsedSeconds: 0,
+      rng: Math.random,
+      // Stati temporanei dei giochi
+      room2Order: [],
+      room4SelectedLeft: null,
+      room4MatchedIds: [],
+      room5Answers: {}
+    };
+
+    /* ========================================================================
+       4. ILLUSTRAZIONI SVG PERSONALIZZATE PER OGNI ORGANO
+       ======================================================================== */
+    const organSVGs = {
+      1: `<svg viewBox="0 0 64 64" width="58" height="58" fill="none">
+            <path d="M10 30C10 18 54 18 54 30C54 46 44 52 32 52C20 52 10 46 10 30Z" fill="#f43f5e" stroke="#fecdd3" stroke-width="2.5"/>
+            <path d="M16 28H48V33C48 35 45 36 42 36H22C19 36 16 35 16 33V28Z" fill="#ffffff"/>
+            <path d="M22 44C26 40 38 40 42 44" stroke="#fda4af" stroke-width="3" stroke-linecap="round"/>
+            <line x1="24" y1="28" x2="24" y2="35" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="32" y1="28" x2="32" y2="36" stroke="#cbd5e1" stroke-width="1.5"/>
+            <line x1="40" y1="28" x2="40" y2="35" stroke="#cbd5e1" stroke-width="1.5"/>
+          </svg>`,
+      2: `<svg viewBox="0 0 64 64" width="58" height="58" fill="none">
+            <path d="M26 8C26 16 30 22 30 32C30 42 28 50 28 56" stroke="#fb7185" stroke-width="12" stroke-linecap="round"/>
+            <path d="M26 8C26 16 30 22 30 32C30 42 28 50 28 56" stroke="#fecdd3" stroke-width="2" stroke-dasharray="4 4"/>
+            <circle cx="29" cy="28" r="5" fill="#fde047" stroke="#ca8a04" stroke-width="1.5"/>
+            <path d="M36 18L44 14" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+          </svg>`,
+      3: `<svg viewBox="0 0 64 64" width="58" height="58" fill="none">
+            <path d="M24 10V18C24 22 14 24 14 36C14 48 26 54 38 50C48 47 52 38 48 28C45 21 38 20 34 22V10" fill="#f97316" stroke="#fed7aa" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M20 38C25 43 37 43 42 37" stroke="#fef08a" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`,
+      4: `<svg viewBox="0 0 64 64" width="58" height="58" fill="none">
+            <path d="M10 24C10 16 28 14 48 18C54 19 54 26 42 32C30 38 14 38 10 24Z" fill="#b91c1c" stroke="#fca5a5" stroke-width="2"/>
+            <ellipse cx="34" cy="36" rx="5" ry="3" fill="#10b981"/>
+            <path d="M22 44C30 42 44 42 50 46C46 51 30 51 22 44Z" fill="#facc15" stroke="#fef08a" stroke-width="1.5"/>
+          </svg>`,
+      5: `<svg viewBox="0 0 64 64" width="58" height="58" fill="none">
+            <path d="M18 18H46C50 18 50 25 46 25H18C14 25 14 32 18 32H46C50 32 50 39 46 39H18C14 39 14 46 18 46H44" stroke="#f472b6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`,
+      6: `<svg viewBox="0 0 64 64" width="58" height="58" fill="none">
+            <path d="M16 48V20C16 15 20 14 26 14H38C44 14 48 15 48 20V46C48 50 42 50 36 50H32V56" stroke="#a855f7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>`
+    };
+
+    /* ========================================================================
+       5. GESTIONE TIMER E NAVIGAZIONE UI
+       ======================================================================== */
+    function formatTime(totalSec) {
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      state.startTime = Date.now();
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        state.elapsedSeconds = Math.floor((Date.now() - state.startTime) / 1000);
+        document.getElementById('timer-value').textContent = formatTime(state.elapsedSeconds);
+      }, 1000);
+    }
+
+    function updateStepper() {
+      for (let i = 1; i <= 6; i++) {
+        const el = document.getElementById(`step-${i}`);
+        el.classList.remove('active', 'completed');
+        if (state.completedRooms.includes(i)) {
+          el.classList.add('completed');
+        } else if (i === state.currentRoom) {
+          el.classList.add('active');
+        }
+      }
+    }
+
+    function showFeedback(elementId, message, isSuccess) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.textContent = message;
+      el.className = `feedback-msg ${isSuccess ? 'success' : 'error'}`;
+    }
+
+    /* ========================================================================
+       6. DEFINIZIONE DELLE 6 STANZE E DEI RISPETTIVI GIOCHI
+       ======================================================================== */
+
+    // --- STANZA 1: LA BOCCA (ANAGRAMMI) ---
+    const room1Words = [
+      { word: 'PTIALINA', hint: 'Enzima presente nella saliva che inizia a scomporre l’amido cotto.' },
+      { word: 'MASTICAZIONE', hint: 'Azione meccanica dei denti che tritura il cibo.' },
+      { word: 'SALIVA', hint: 'Liquido prodotto da tre paia di ghiandole (parotidi, sottolinguali, sottomandibolari).' },
+      { word: 'BOLO', hint: 'Nome che assume l’impasto di cibo triturato e impastato con la saliva.' },
+      { word: 'INCISIVI', hint: 'Denti anteriori affilati adatti a tagliare gli alimenti.' }
+    ];
+
+    function scrambleWord(word, rng) {
+      let chars = word.split('');
+      let scrambled = word;
+      let attempts = 0;
+      while (scrambled === word && attempts < 15) {
+        chars = seededShuffle(chars, rng);
+        scrambled = chars.join('');
+        attempts++;
+      }
+      return scrambled;
+    }
+
+    function renderRoom1(container) {
+      const shuffledList = seededShuffle(room1Words, state.rng);
+      let cardsHTML = shuffledList.map((item, idx) => {
+        const scrambled = scrambleWord(item.word, state.rng);
+        const tiles = scrambled.split('').map(ch => `<span class="letter-tile">${ch}</span>`).join('');
+        return `
+          <div class="anagram-card" id="anagram-card-${idx}">
+            <div class="scrambled-letters">${tiles}</div>
+            <div class="anagram-hint">💡 ${item.hint}</div>
+            <div class="anagram-input-row">
+              <input type="text" class="anagram-input" id="anagram-in-${idx}" data-answer="${item.word}" placeholder="Scrivi la parola..." autocomplete="off" />
+              <button class="btn-icon" onclick="checkSingleAnagram(${idx})">OK</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="room-header">
+          <div class="organ-svg-box">${organSVGs[1]}</div>
+          <div class="room-meta">
+            <span style="color:var(--primary); font-weight:700; font-size:0.85rem;">STANZA 1 DI 6</span>
+            <h2>La Bocca: Ingestione e Prima Digestione</h2>
+          </div>
+        </div>
+        <div class="room-story">
+          La vostra navicella è appena entrata nella cavità orale! I denti stanno triturando il cibo mentre le ghiandole salivari
+          entrano in azione. Riordina le lettere mescolate delle <strong>5 parole chiave</strong> della prima digestione per ottenere il codice d'uscita!
+        </div>
+
+        <div class="unscramble-list">${cardsHTML}</div>
+
+        <div style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn-success" onclick="verifyAllAnagrams()">🔍 Verifica tutte le parole</button>
+        </div>
+        <div id="room1-game-feedback" class="feedback-msg"></div>
+
+        <div class="padlock-panel">
+          <div class="padlock-info">
+            <div class="padlock-icon">🔒</div>
+            <div>
+              <strong>Lucchetto dell'Ugola</strong>
+              <p style="font-size:0.86rem; color:var(--text-muted);">Risolvi tutti e 5 gli anagrammi per scoprire il codice a 5 caratteri.</p>
+            </div>
+          </div>
+          <div class="padlock-input-group">
+            <input type="text" id="room-code-input" class="code-input" placeholder="CODICE" maxlength="10" />
+            <button class="btn-accent" onclick="checkRoomCode(1, 'BOLO5')">Sblocca ➔</button>
+          </div>
+        </div>
+        <div id="padlock-feedback" class="feedback-msg"></div>
+      `;
+    }
+
+    window.checkSingleAnagram = function (idx) {
+      const inp = document.getElementById(`anagram-in-${idx}`);
+      const card = document.getElementById(`anagram-card-${idx}`);
+      const val = inp.value.trim().toUpperCase();
+      const ans = inp.dataset.answer;
+      if (val === ans) {
+        SoundFX.click();
+        card.classList.add('solved');
+        inp.disabled = true;
+      } else {
+        SoundFX.error();
+        inp.style.borderColor = 'var(--danger)';
+      }
+    };
+
+    window.verifyAllAnagrams = function () {
+      let solvedCount = 0;
+      room1Words.forEach((_, idx) => {
+        const inp = document.getElementById(`anagram-in-${idx}`);
+        const card = document.getElementById(`anagram-card-${idx}`);
+        if (inp.value.trim().toUpperCase() === inp.dataset.answer) {
+          card.classList.add('solved');
+          inp.disabled = true;
+          solvedCount++;
+        } else {
+          inp.style.borderColor = 'var(--danger)';
+        }
+      });
+
+      if (solvedCount === room1Words.length) {
+        SoundFX.success();
+        showFeedback('room1-game-feedback', '🎉 Ottimo lavoro! Hai ricostruito tutte le parole. Il codice del lucchetto è: BOLO5', true);
+      } else {
+        SoundFX.error();
+        showFeedback('room1-game-feedback', `Hai indovinato ${solvedCount} parole su 5. Controlla quelle evidenziate in rosso!`, false);
+      }
+    };
+
+    // --- STANZA 2: FARINGE ED ESOFAGO (RIORDINA SEQUENZA) ---
+    const room2StepsCorrect = [
+      { id: 's1', text: 'La lingua spinge il bolo alimentare verso la parte posteriore della bocca (faringe).' },
+      { id: 's2', text: 'L’epiglottide si abbassa come una valvola chiudendo la laringe per evitare che il cibo vada nella trachea.' },
+      { id: 's3', text: 'I muscoli dell’esofago si contraggono a onda (peristalsi) spingendo il bolo verso il basso.' },
+      { id: 's4', text: 'La valvola chiamata cardias si apre per far entrare il bolo nello stomaco.' }
+    ];
+
+    function renderRoom2(container) {
+      if (state.room2Order.length === 0) {
+        state.room2Order = seededShuffle(room2StepsCorrect, state.rng);
+        // Evita che esca già ordinato al primo colpo
+        if (state.room2Order.every((item, i) => item.id === room2StepsCorrect[i].id)) {
+          [state.room2Order[0], state.room2Order[1]] = [state.room2Order[1], state.room2Order[0]];
+        }
+      }
+
+      container.innerHTML = `
+        <div class="room-header">
+          <div class="organ-svg-box">${organSVGs[2]}</div>
+          <div class="room-meta">
+            <span style="color:var(--primary); font-weight:700; font-size:0.85rem;">STANZA 2 DI 6</span>
+            <h2>Faringe ed Esofago: Deglutizione e Peristalsi</h2>
+          </div>
+        </div>
+        <div class="room-story">
+          Attenzione! Siete al bivio pericoloso tra le vie respiratorie e il tubo digerente!
+          Usa i pulsanti <strong>▲</strong> e <strong>▼</strong> per mettere nel <strong>giusto ordine cronologico (dall'alto verso il basso)</strong> le 4 fasi della deglutizione e del passaggio nell'esofago.
+        </div>
+
+        <div id="sequence-container" class="sequence-list"></div>
+
+        <div style="margin-top:18px; text-align:center;">
+          <button class="btn-success" onclick="verifySequence()">🧭 Verifica l'ordine della deglutizione</button>
+        </div>
+        <div id="room2-game-feedback" class="feedback-msg"></div>
+
+        <div class="padlock-panel">
+          <div class="padlock-info">
+            <div class="padlock-icon">🔒</div>
+            <div>
+              <strong>Valvola del Cardias</strong>
+              <p style="font-size:0.86rem; color:var(--text-muted);">Metti in ordine i 4 passaggi per ottenere la parola chiave di apertura.</p>
+            </div>
+          </div>
+          <div class="padlock-input-group">
+            <input type="text" id="room-code-input" class="code-input" placeholder="CODICE" maxlength="10" />
+            <button class="btn-accent" onclick="checkRoomCode(2, 'CARDIAS')">Sblocca ➔</button>
+          </div>
+        </div>
+        <div id="padlock-feedback" class="feedback-msg"></div>
+      `;
+      drawSequenceList();
+    }
+
+    function drawSequenceList() {
+      const listEl = document.getElementById('sequence-container');
+      if (!listEl) return;
+      listEl.innerHTML = state.room2Order.map((step, index) => `
+        <div class="seq-item">
+          <div class="seq-pos">${index + 1}</div>
+          <div class="seq-text">${step.text}</div>
+          <div class="seq-controls">
+            <button class="btn-move" onclick="moveSeqItem(${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Sposta su">▲</button>
+            <button class="btn-move" onclick="moveSeqItem(${index}, 1)" ${index === state.room2Order.length - 1 ? 'disabled' : ''} title="Sposta giù">▼</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.moveSeqItem = function (index, direction) {
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= state.room2Order.length) return;
+      SoundFX.click();
+      const temp = state.room2Order[index];
+      state.room2Order[index] = state.room2Order[newIndex];
+      state.room2Order[newIndex] = temp;
+      drawSequenceList();
+    };
+
+    window.verifySequence = function () {
+      const isCorrect = state.room2Order.every((item, idx) => item.id === room2StepsCorrect[idx].id);
+      if (isCorrect) {
+        SoundFX.success();
+        showFeedback('room2-game-feedback', '✅ Sequenza perfetta! L’epiglottide ha protetto la trachea e la peristalsi vi ha portato a destinazione. Il codice è: CARDIAS', true);
+      } else {
+        SoundFX.error();
+        showFeedback('room2-game-feedback', '❌ L’ordine non è ancora corretto. Ricorda: prima la lingua spinge il bolo, poi l’epiglottide chiude la laringe, infine l’esofago spinge verso il cardias.', false);
+      }
+    };
+
+    // --- STANZA 3: LO STOMACO (CRUCIVERBA INTERATTIVO) ---
+    /* Griglia 9 righe x 10 colonne:
+       1 Orizzontale (r:1, c:1..7): P E P S I N A
+       4 Verticale   (r:1..6, c:1): P I L O R O  (incrocia P di PEPSINA)
+       2 Orizzontale (r:4, c:1..8): G A S T R I C O  (Wait: r:4, c:1 sarebbe O di PILORO! Correggiamo coordinate esatte!)
+       Verifichiamo incroci reali senza errori:
+       - 4 Verticale (c:2, r:0..5): P I L O R O
+         r0c2 = P
+         r1c2 = I
+         r2c2 = L
+         r3c2 = O
+         r4c2 = R
+         r5c2 = O
+       - 1 Orizzontale (r:0, c:2..8): P E P S I N A  (incrocia P a r0c2!)
+       - 2 Orizzontale (r:4, c:0..7): G A S T R I C O  (r4c2 = R! Perfetto: G-A-S-T-R-I-C-O!)
+       - 5 Verticale (c:6, r:4..7): M U C O -> incrociamo C di GASTRICO a r4c6!
+         Quindi 5 Verticale (c:6, r:2..5): M U C O -> r2c6=M, r3c6=U, r4c6=C, r5c6=O!
+       - 3 Orizzontale (r:7, c:2..6): C H I M O
+         Incrociamo M con 5 Verticale? Se 5 Verticale scende fino a r7: no, 4 lettere.
+         Allora 3 Orizzontale (r:5, c:2..6): O... no, r5c2 è O di PILORO e r5c6 è O di MUCO!
+         Metto 3 Orizzontale a r:7, c:2..6: C H I M O (indipendente e pulita!).
+       Caselle speciali (dorate) per il codice: le prime 4 lettere di PILORO (r0c2=P, r1c2=I, r2c2=L, r3c2=O) -> PILO4!
+    */
+    const cwGridData = [
+      // r = 0
+      [
+        null,
+        null,
+        { letter: 'P', num: '1/4', special: true },
+        { letter: 'E' },
+        { letter: 'P' },
+        { letter: 'S' },
+        { letter: 'I' },
+        { letter: 'N' },
+        { letter: 'A' },
+        null
+      ],
+      // r = 1
+      [
+        null, null, { letter: 'I', special: true }, null, null, null, null, null, null, null
+      ],
+      // r = 2
+      [
+        null, null, { letter: 'L', special: true }, null, null, null, { letter: 'M', num: '5' }, null, null, null
+      ],
+      // r = 3
+      [
+        null, null, { letter: 'O', special: true }, null, null, null, { letter: 'U' }, null, null, null
+      ],
+      // r = 4
+      [
+        { letter: 'G', num: '2' },
+        { letter: 'A' },
+        { letter: 'R' },
+        { letter: 'S' }, // Aspetta! GASTRICO ha R al 5° posto!
+        // Correggiamo GASTRICO: G(0) A(1) S(2) T(3) R(4) I(5) C(6) O(7) -> R è a c:4!
+        null, null, null, null, null, null
+      ]
+    ];
+
+    // Costruiamo una griglia 8x10 verificata al 100% lettera per lettera:
+    // 4 Verticale (c=4, r=0..5): P(0,4) I(1,4) L(2,4) O(3,4) R(4,4) O(5,4)
+    // 1 Orizzontale (r=0, c=4..9): P(0,4) E(0,5) P(0,6) S(0,7) I(0,8) N(0,9) -> manca la A! Mettiamo c=3..9:
+    //   1 Orizzontale (r=0, c=3..9): P(0,3) E(0,4) P(0,5) S(0,6) I(0,7) N(0,8) A(0,9) -> incrocia E? No, PILORO ha I al secondo posto!
+    //   Mettiamo 4 Verticale su c=3: P(0,3) I(1,3) L(2,3) O(3,3) R(4,3) O(5,3)!
+    //   Verifichiamo:
+    //   - 1 Orizzontale (r=0, c=3..9): P(0,3) E(0,4) P(0,5) S(0,6) I(0,7) N(0,8) A(0,9) -> incrocia P(0,3)! PERFETTO!
+    //   - 2 Orizzontale (r=4, c=0..7): G(4,0) A(4,1) S(4,2) T(4,3)... no, (4,3) è R!
+    //     G(4,0)=0, A(4,1)=1, S(4,2)=2, T(4,3)=3, R(4,4)=4! Quindi se c parte da 0, R è a c=4!
+    //     Allora spostiamo 4 Verticale a c=4, e 1 Orizzontale a c=4..10 (griglia 11 colonne) oppure r=1, c=3..9!
+    //     Ancora più semplice: 1 Orizzontale su r=0, c=3..9 (PEPSINA), 4 Verticale su c=4:
+    //     E(0,4) -> non è in PILORO.
+    //     Facciamo 11 colonne (0..10)!
+    //     - 4 Verticale (c=4, r=0..5): P(0,4) I(1,4) L(2,4) O(3,4) R(4,4) O(5,4)
+    //     - 1 Orizzontale (r=0, c=4..10): P(0,4) E(0,5) P(0,6) S(0,7) I(0,8) N(0,9) A(0,10) -> incrocia P(0,4)!
+    //     - 2 Orizzontale (r=4, c=0..7): G(4,0) A(4,1) S(4,2) T(4,3) R(4,4) I(4,5) C(4,6) O(4,7) -> incrocia R(4,4)!
+    //     - 5 Verticale (c=6, r=2..5): M(2,6) U(3,6) C(4,6) O(5,6) -> incrocia C(4,6) di GASTRICO!
+    //     - 3 Orizzontale (r=7, c=2..6): C(7,2) H(7,3) I(7,4) M(7,5) O(7,6) -> incrocia O(7,6) se 5 Verticale scende? No, è indipendente su riga 7!
+
+    const CW_ROWS = 8;
+    const CW_COLS = 11;
+    const cwCells = [
+      // 1 Orizzontale: PEPSINA (r=0, c=4..10)
+      { r: 0, c: 4, letter: 'P', num: '1/4', special: true },
+      { r: 0, c: 5, letter: 'E' },
+      { r: 0, c: 6, letter: 'P' },
+      { r: 0, c: 7, letter: 'S' },
+      { r: 0, c: 8, letter: 'I' },
+      { r: 0, c: 9, letter: 'N' },
+      { r: 0, c: 10, letter: 'A' },
+      // 4 Verticale: PILORO (c=4, r=0..5)
+      { r: 1, c: 4, letter: 'I', special: true },
+      { r: 2, c: 4, letter: 'L', special: true },
+      { r: 3, c: 4, letter: 'O', special: true },
+      { r: 4, c: 4, letter: 'R' },
+      { r: 5, c: 4, letter: 'O' },
+      // 2 Orizzontale: GASTRICO (r=4, c=0..7)
+      { r: 4, c: 0, letter: 'G', num: '2' },
+      { r: 4, c: 1, letter: 'A' },
+      { r: 4, c: 2, letter: 'S' },
+      { r: 4, c: 3, letter: 'T' },
+      // (4,4) già R
+      { r: 4, c: 5, letter: 'I' },
+      { r: 4, c: 6, letter: 'C' },
+      { r: 4, c: 7, letter: 'O' },
+      // 5 Verticale: MUCO (c=6, r=2..5)
+      { r: 2, c: 6, letter: 'M', num: '5' },
+      { r: 3, c: 6, letter: 'U' },
+      // (4,6) già C
+      { r: 5, c: 6, letter: 'O' },
+      // 3 Orizzontale: CHIMO (r=7, c=2..6)
+      { r: 7, c: 2, letter: 'C', num: '3' },
+      { r: 7, c: 3, letter: 'H' },
+      { r: 7, c: 4, letter: 'I' },
+      { r: 7, c: 5, letter: 'M' },
+      { r: 7, c: 6, letter: 'O' }
+    ];
+
+    function renderRoom3(container) {
+      let gridHTML = '';
+      for (let r = 0; r < CW_ROWS; r++) {
+        for (let c = 0; c < CW_COLS; c++) {
+          const cell = cwCells.find(item => item.r === r && item.c === c);
+          if (!cell) {
+            gridHTML += `<div class="cw-black"></div>`;
+          } else {
+            gridHTML += `
+              <div class="cw-cell-wrap">
+                ${cell.num ? `<span class="cw-num">${cell.num}</span>` : ''}
+                <input
+                  type="text"
+                  maxlength="1"
+                  class="cw-input ${cell.special ? 'special-cell' : ''}"
+                  id="cw-${r}-${c}"
+                  data-r="${r}"
+                  data-c="${c}"
+                  data-letter="${cell.letter}"
+                  oninput="handleCwInput(this)"
+                  onkeydown="handleCwKeydown(event, ${r}, ${c})"
+                />
+              </div>
+            `;
+          }
+        }
+      }
+
+      container.innerHTML = `
+        <div class="room-header">
+          <div class="organ-svg-box">${organSVGs[3]}</div>
+          <div class="room-meta">
+            <span style="color:var(--primary); font-weight:700; font-size:0.85rem;">STANZA 3 DI 6</span>
+            <h2>Lo Stomaco: La Camera dell'Acido</h2>
+          </div>
+        </div>
+        <div class="room-story">
+          Siete immersi nei succhi gastrici! Qui l'acido cloridrico e gli enzimi demoliscono le proteine.
+          Completa il <strong>cruciverba dello stomaco</strong>: le <strong>4 caselle gialle evidenziate</strong> (dall'alto in basso) + il numero <strong>4</strong> formano il codice del piloro!
+        </div>
+
+        <div class="crossword-layout">
+          <div class="cw-grid" style="grid-template-columns: repeat(${CW_COLS}, 35px); grid-template-rows: repeat(${CW_ROWS}, 35px);">
+            ${gridHTML}
+          </div>
+          <div class="cw-clues">
+            <h4>➡️ ORIZZONTALI</h4>
+            <ul>
+              <li><strong>1.</strong> Enzima dello stomaco che inizia la digestione delle proteine (7 lettere).</li>
+              <li><strong>2.</strong> Aggettivo del succo prodotto dalle ghiandole dello stomaco (8 lettere).</li>
+              <li><strong>3.</strong> Poltiglia acida semiliquida che esce dallo stomaco (5 lettere).</li>
+            </ul>
+            <h4>⬇️ VERTICALI</h4>
+            <ul>
+              <li><strong>4.</strong> Valvola che collega lo stomaco al duodeno (6 lettere).</li>
+              <li><strong>5.</strong> Sostanza protettiva che riveste le pareti dello stomaco per non farlo autodigerire (4 lettere).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <button class="btn-success" onclick="verifyCrossword()">🧩 Controlla Cruciverba</button>
+        </div>
+        <div id="room3-game-feedback" class="feedback-msg"></div>
+
+        <div class="padlock-panel">
+          <div class="padlock-info">
+            <div class="padlock-icon">🔒</div>
+            <div>
+              <strong>Sfintere del Piloro</strong>
+              <p style="font-size:0.86rem; color:var(--text-muted);">Leggi le 4 lettere nelle caselle dorate (dall'alto al basso) e aggiungi il numero <strong>4</strong>.</p>
+            </div>
+          </div>
+          <div class="padlock-input-group">
+            <input type="text" id="room-code-input" class="code-input" placeholder="CODICE" maxlength="10" />
+            <button class="btn-accent" onclick="checkRoomCode(3, 'PILO4')">Sblocca ➔</button>
+          </div>
+        </div>
+        <div id="padlock-feedback" class="feedback-msg"></div>
+      `;
+    }
+
+    window.handleCwInput = function (el) {
+      el.value = el.value.toUpperCase().replace(/[^A-Z]/g, '');
+      if (el.value.length === 1) {
+        SoundFX.click();
+        const r = parseInt(el.dataset.r, 10);
+        const c = parseInt(el.dataset.c, 10);
+        // Prova a spostare il focus a destra, altrimenti in basso
+        const right = document.getElementById(`cw-${r}-${c + 1}`);
+        const down = document.getElementById(`cw-${r + 1}-${c}`);
+        if (right) right.focus();
+        else if (down) down.focus();
+      }
+    };
+
+    window.handleCwKeydown = function (e, r, c) {
+      let target = null;
+      if (e.key === 'ArrowRight') target = document.getElementById(`cw-${r}-${c + 1}`);
+      if (e.key === 'ArrowLeft') target = document.getElementById(`cw-${r}-${c - 1}`);
+      if (e.key === 'ArrowDown') target = document.getElementById(`cw-${r + 1}-${c}`);
+      if (e.key === 'ArrowUp') target = document.getElementById(`cw-${r - 1}-${c}`);
+      if (target) {
+        e.preventDefault();
+        target.focus();
+      }
+    };
+
+    window.verifyCrossword = function () {
+      let correct = 0;
+      cwCells.forEach(cell => {
+        const inp = document.getElementById(`cw-${cell.r}-${cell.c}`);
+        if (inp.value.toUpperCase() === cell.letter) {
+          inp.classList.add('correct-cell');
+          correct++;
+        } else {
+          inp.classList.remove('correct-cell');
+        }
+      });
+
+      if (correct === cwCells.length) {
+        SoundFX.success();
+        showFeedback('room3-game-feedback', '🎉 Cruciverba completato al 100%! Le 4 lettere dorate formano PILO, quindi il codice è: PILO4', true);
+      } else {
+        SoundFX.error();
+        showFeedback('room3-game-feedback', `Hai inserito correttamente ${correct} caselle su ${cwCells.length}. Le caselle corrette sono diventate verdi!`, false);
+      }
+    };
+
+    // --- STANZA 4: FEGATO, PANCREAS E DUODENO (ABBINAMENTI) ---
+    const room4Pairs = [
+      { id: 'm1', left: '🟢 Fegato e Bile', right: 'Emulsiona i grassi riducendoli in minuscole goccioline.' },
+      { id: 'm2', left: '🟡 Succo Pancreatico', right: 'Completa la digestione chimica di carboidrati, proteine e lipidi.' },
+      { id: 'm3', left: '🍐 Cistifellea (Colecisti)', right: 'Piccola sacca che immagazzina e concentra la bile prodotta dal fegato.' },
+      { id: 'm4', left: '🌀 Duodeno', right: 'Primo tratto dell’intestino tenue dove sboccano bile e succo pancreatico.' }
+    ];
+
+    function renderRoom4(container) {
+      state.room4SelectedLeft = null;
+      state.room4MatchedIds = [];
+
+      const leftItems = seededShuffle(room4Pairs, state.rng);
+      const rightItems = seededShuffle(room4Pairs, state.rng);
+
+      container.innerHTML = `
+        <div class="room-header">
+          <div class="organ-svg-box">${organSVGs[4]}</div>
+          <div class="room-meta">
+            <span style="color:var(--primary); font-weight:700; font-size:0.85rem;">STANZA 4 DI 6</span>
+            <h2>Fegato, Pancreas e Duodeno: Le Ghiandole Annesse</h2>
+          </div>
+        </div>
+        <div class="room-story">
+          Il chimo acido entra nel duodeno, dove due grandi laboratori chimici riversano i loro succhi!
+          Fai clic prima su un elemento nella <strong>colonna di sinistra</strong> e poi sulla sua <strong>funzione corrispondente a destra</strong>.
+        </div>
+
+        <div class="match-grid">
+          <div class="match-col">
+            <h4 style="color:var(--primary);">Organo / Secrezione</h4>
+            ${leftItems.map(item => `
+              <button class="match-btn" id="match-l-${item.id}" onclick="selectMatchLeft('${item.id}')">${item.left}</button>
+            `).join('')}
+          </div>
+          <div class="match-col">
+            <h4 style="color:var(--primary);">Funzione Biologica</h4>
+            ${rightItems.map(item => `
+              <button class="match-btn" id="match-r-${item.id}" onclick="selectMatchRight('${item.id}')">${item.right}</button>
+            `).join('')}
+          </div>
+        </div>
+        <div id="room4-game-feedback" class="feedback-msg"></div>
+
+        <div class="padlock-panel">
+          <div class="padlock-info">
+            <div class="padlock-icon">🔒</div>
+            <div>
+              <strong>Chiave Biliare</strong>
+              <p style="font-size:0.86rem; color:var(--text-muted);">Collega tutte e 4 le coppie per svelare il codice del lucchetto.</p>
+            </div>
+          </div>
+          <div class="padlock-input-group">
+            <input type="text" id="room-code-input" class="code-input" placeholder="CODICE" maxlength="10" />
+            <button class="btn-accent" onclick="checkRoomCode(4, 'BILE8')">Sblocca ➔</button>
+          </div>
+        </div>
+        <div id="padlock-feedback" class="feedback-msg"></div>
+      `;
+    }
+
+    window.selectMatchLeft = function (id) {
+      if (state.room4MatchedIds.includes(id)) return;
+      SoundFX.click();
+      document.querySelectorAll('[id^="match-l-"]').forEach(btn => btn.classList.remove('selected'));
+      state.room4SelectedLeft = id;
+      document.getElementById(`match-l-${id}`).classList.add('selected');
+    };
+
+    window.selectMatchRight = function (rightId) {
+      if (state.room4MatchedIds.includes(rightId)) return;
+      if (!state.room4SelectedLeft) {
+        showFeedback('room4-game-feedback', '⚠️ Seleziona prima un organo o succo nella colonna di sinistra!', false);
+        return;
+      }
+
+      if (state.room4SelectedLeft === rightId) {
+        SoundFX.click();
+        state.room4MatchedIds.push(rightId);
+        const lBtn = document.getElementById(`match-l-${rightId}`);
+        const rBtn = document.getElementById(`match-r-${rightId}`);
+        lBtn.classList.remove('selected');
+        lBtn.classList.add('matched');
+        rBtn.classList.add('matched');
+        state.room4SelectedLeft = null;
+
+        if (state.room4MatchedIds.length === room4Pairs.length) {
+          SoundFX.success();
+          showFeedback('room4-game-feedback', '🎉 Tutti gli abbinamenti sono corretti! Il codice della chiave biliare è: BILE8', true);
+        } else {
+          showFeedback('room4-game-feedback', `✅ Abbinamento esatto! (${state.room4MatchedIds.length}/4 completati)`, true);
+        }
+      } else {
+        SoundFX.error();
+        showFeedback('room4-game-feedback', '❌ Abbinamento errato! Riprova osservando bene la funzione.', false);
+      }
+    };
+
+    // --- STANZA 5: INTESTINO TENUE (QUIZ SCELTA MULTIPLA) ---
+    const room5Questions = [
+      {
+        id: 'q1',
+        q: '1. Perché la parete interna dell’intestino tenue è ricoperta da milioni di villi intestinali?',
+        options: [
+          'Per aumentare enormemente la superficie di assorbimento dei nutrienti.',
+          'Per produrre acido cloridrico contro i batteri.',
+          'Per spingere velocemente il cibo verso l’esofago.'
+        ],
+        correctIdx: 0
+      },
+      {
+        id: 'q2',
+        q: '2. Come si chiama il liquido lattiginoso ricco di principi nutritivi digeriti pronto per essere assorbito?',
+        options: ['Bolo', 'Chilo', 'Saliva'],
+        correctIdx: 1
+      },
+      {
+        id: 'q3',
+        q: '3. Dove vengono assorbiti gli acidi grassi e il glicerolo (lipidi) all’interno del villo intestinale?',
+        options: [
+          'Nei vasi chiliferi (sistema linfatico).',
+          'Direttamente nei denti.',
+          'Nelle corde vocali.'
+        ],
+        correctIdx: 0
+      },
+      {
+        id: 'q4',
+        q: '4. Quali sostanze entrano invece direttamente nei capillari sanguigni dei villi intestinali?',
+        options: [
+          'Solo acqua distillata.',
+          'Glucosio (zuccheri semplici) e amminoacidi.',
+          'Fibre di cellulosa indigeribili.'
+        ],
+        correctIdx: 1
+      }
+    ];
+
+    function renderRoom5(container) {
+      state.room5Answers = {};
+      container.innerHTML = `
+        <div class="room-header">
+          <div class="organ-svg-box">${organSVGs[5]}</div>
+          <div class="room-meta">
+            <span style="color:var(--primary); font-weight:700; font-size:0.85rem;">STANZA 5 DI 6</span>
+            <h2>L'Intestino Tenue: Assorbimento dei Nutrienti</h2>
+          </div>
+        </div>
+        <div class="room-story">
+          Siete entrati in un labirinto lungo oltre 6 metri (digiuno e ileo), tappezzato da una foresta di <strong>villi intestinali</strong>!
+          Rispondi correttamente a tutte e <strong>4 le domande</strong> per attraversare la barriera dei villi.
+        </div>
+
+        <div class="quiz-list">
+          ${room5Questions.map(item => `
+            <div class="quiz-card">
+              <div class="quiz-q">${item.q}</div>
+              <div class="quiz-options">
+                ${item.options.map((opt, optIdx) => `
+                  <button class="quiz-opt" id="qopt-${item.id}-${optIdx}" onclick="chooseQuizOpt('${item.id}', ${optIdx})">
+                    ${opt}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="margin-top:16px;">
+          <button class="btn-success" onclick="verifyQuiz()">📝 Verifica Risposte del Quiz</button>
+        </div>
+        <div id="room5-game-feedback" class="feedback-msg"></div>
+
+        <div class="padlock-panel">
+          <div class="padlock-info">
+            <div class="padlock-icon">🔒</div>
+            <div>
+              <strong>Valvola Ileocecale</strong>
+              <p style="font-size:0.86rem; color:var(--text-muted);">Rispondi correttamente alle 4 domande per ottenere la parola d'accesso.</p>
+            </div>
+          </div>
+          <div class="padlock-input-group">
+            <input type="text" id="room-code-input" class="code-input" placeholder="CODICE" maxlength="10" />
+            <button class="btn-accent" onclick="checkRoomCode(5, 'VILLI')">Sblocca ➔</button>
+          </div>
+        </div>
+        <div id="padlock-feedback" class="feedback-msg"></div>
+      `;
+    }
+
+    window.chooseQuizOpt = function (qId, optIdx) {
+      SoundFX.click();
+      state.room5Answers[qId] = optIdx;
+      document.querySelectorAll(`[id^="qopt-${qId}-"]`).forEach((btn, idx) => {
+        btn.classList.remove('chosen', 'correct', 'wrong');
+        if (idx === optIdx) btn.classList.add('chosen');
+      });
+    };
+
+    window.verifyQuiz = function () {
+      let score = 0;
+      room5Questions.forEach(item => {
+        const chosen = state.room5Answers[item.id];
+        item.options.forEach((_, idx) => {
+          const btn = document.getElementById(`qopt-${item.id}-${idx}`);
+          btn.classList.remove('chosen', 'correct', 'wrong');
+          if (chosen === idx) {
+            if (idx === item.correctIdx) {
+              btn.classList.add('correct');
+              score++;
+            } else {
+              btn.classList.add('wrong');
+            }
+          }
+        });
+      });
+
+      if (score === room5Questions.length) {
+        SoundFX.success();
+        showFeedback('room5-game-feedback', '🎉 4 su 4! Conosci perfettamente i villi intestinali. Il codice per uscire è: VILLI', true);
+      } else {
+        SoundFX.error();
+        showFeedback('room5-game-feedback', `Hai risposto bene a ${score} domande su 4. Correggi le risposte evidenziate in rosso!`, false);
+      }
+    };
+
+    // --- STANZA 6: INTESTINO CRASSO (COMPLETA IL TESTO / LUCCHETTO FINALE) ---
+    function renderRoom6(container) {
+      container.innerHTML = `
+        <div class="room-header">
+          <div class="organ-svg-box">${organSVGs[6]}</div>
+          <div class="room-meta">
+            <span style="color:var(--primary); font-weight:700; font-size:0.85rem;">STANZA 6 DI 6 • ULTIMA SFIDA!</span>
+            <h2>L'Intestino Crasso: Riassorbimento e Uscita</h2>
+          </div>
+        </div>
+        <div class="room-story">
+          Siete all'ultima tappa del viaggio (cieco, colon e retto)! Qui il corpo recupera le ultime risorse preziose prima di espellere gli scarti.
+          Completa correttamente i <strong>4 spazi mancanti</strong> del diario di bordo scientifico per ottenere l'ultimo codice e tornare fuori!
+        </div>
+
+        <div class="cloze-box">
+          Nell'intestino crasso arrivano le sostanze non digerite, come le fibre vegetali.
+          Lungo il colon avviene il fondamentale riassorbimento di
+          <select id="cloze-1" class="cloze-select">
+            <option value="">-- scegli --</option>
+            <option value="acqua">acqua</option>
+            <option value="pepsina">pepsina</option>
+            <option value="saliva">saliva</option>
+          </select>
+          e di
+          <select id="cloze-2" class="cloze-select">
+            <option value="">-- scegli --</option>
+            <option value="denti">denti</option>
+            <option value="sali minerali">sali minerali</option>
+            <option value="bile">bile</option>
+          </select>.
+          Qui vive inoltre la preziosa
+          <select id="cloze-3" class="cloze-select">
+            <option value="">-- scegli --</option>
+            <option value="flora batterica">flora batterica</option>
+            <option value="epiglottide">epiglottide</option>
+            <option value="ptialina">ptialina</option>
+          </select>
+          (microbiota intestinale), che produce vitamine utili come la vitamina K e B.
+          Infine, le feci si accumulano nell'ultimo tratto chiamato
+          <select id="cloze-4" class="cloze-select">
+            <option value="">-- scegli --</option>
+            <option value="cardias">cardias</option>
+            <option value="duodeno">duodeno</option>
+            <option value="retto">retto</option>
+          </select>
+          prima di essere espulse attraverso l'ano.
+        </div>
+
+        <div style="margin-top:16px;">
+          <button class="btn-success" onclick="verifyCloze()">🔬 Verifica Diario di Bordo</button>
+        </div>
+        <div id="room6-game-feedback" class="feedback-msg"></div>
+
+        <div class="padlock-panel">
+          <div class="padlock-info">
+            <div class="padlock-icon">🏆</div>
+            <div>
+              <strong>Portellone Finale di Uscita</strong>
+              <p style="font-size:0.86rem; color:var(--text-muted);">Completa tutti e 4 gli spazi per sbloccare il codice finale di fuga!</p>
+            </div>
+          </div>
+          <div class="padlock-input-group">
+            <input type="text" id="room-code-input" class="code-input" placeholder="CODICE" maxlength="10" />
+            <button class="btn-accent" onclick="checkRoomCode(6, 'ACQUA6')">Completa Missione ➔</button>
+          </div>
+        </div>
+        <div id="padlock-feedback" class="feedback-msg"></div>
+      `;
+    }
+
+    window.verifyCloze = function () {
+      const c1 = document.getElementById('cloze-1').value;
+      const c2 = document.getElementById('cloze-2').value;
+      const c3 = document.getElementById('cloze-3').value;
+      const c4 = document.getElementById('cloze-4').value;
+
+      if (c1 === 'acqua' && c2 === 'sali minerali' && c3 === 'flora batterica' && c4 === 'retto') {
+        SoundFX.success();
+        showFeedback('room6-game-feedback', '🎉 Perfetto! Il testo scientifico è completo. Il codice finale di fuga è: ACQUA6', true);
+      } else {
+        SoundFX.error();
+        showFeedback('room6-game-feedback', '❌ Alcune scelte non sono corrette. Rileggi con attenzione le funzioni del colon e del microbiota!', false);
+      }
+    };
+
+    /* ========================================================================
+       7. GESTIONE SBLOCCO LUCCHETTO E TRANSIZIONE TRA STANZE
+       ======================================================================== */
+    window.checkRoomCode = function (roomNumber, expectedCode) {
+      const inputEl = document.getElementById('room-code-input');
+      const entered = inputEl.value.trim().toUpperCase();
+
+      if (entered === expectedCode) {
+        SoundFX.success();
+        if (!state.completedRooms.includes(roomNumber)) {
+          state.completedRooms.push(roomNumber);
+        }
+
+        if (roomNumber < 6) {
+          state.currentRoom = roomNumber + 1;
+          updateStepper();
+          loadRoom(state.currentRoom);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          finishEscapeRoom();
+        }
+      } else {
+        SoundFX.error();
+        showFeedback('padlock-feedback', '🔒 Codice errato! Risolvi completamente la sfida di questa stanza per ottenere il codice esatto.', false);
+      }
+    };
+
+    function loadRoom(num) {
+      const roomContainer = document.getElementById('screen-room');
+      roomContainer.classList.remove('hidden');
+      // Riattiva animazione fadeIn
+      roomContainer.style.animation = 'none';
+      roomContainer.offsetHeight;
+      roomContainer.style.animation = null;
+
+      if (num === 1) renderRoom1(roomContainer);
+      if (num === 2) renderRoom2(roomContainer);
+      if (num === 3) renderRoom3(roomContainer);
+      if (num === 4) renderRoom4(roomContainer);
+      if (num === 5) renderRoom5(roomContainer);
+      if (num === 6) renderRoom6(roomContainer);
+
+      // Permetti invio con tasto Enter nel campo del lucchetto
+      const codeInput = document.getElementById('room-code-input');
+      if (codeInput) {
+        codeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            const unlockBtn = codeInput.parentElement.querySelector('button');
+            if (unlockBtn) unlockBtn.click();
+          }
+        });
+      }
+    }
+
+    function finishEscapeRoom() {
+      clearInterval(state.timerInterval);
+      SoundFX.victory();
+      updateStepper();
+
+      document.getElementById('screen-room').classList.add('hidden');
+      const victoryScreen = document.getElementById('screen-victory');
+      victoryScreen.classList.remove('hidden');
+
+      document.getElementById('cert-name').textContent = state.studentName;
+      document.getElementById('cert-time').textContent = formatTime(state.elapsedSeconds);
+      document.getElementById('cert-code').textContent = state.roomCode;
+    }
+
+    /* ========================================================================
+       8. AVVIO MISSIONE E EVENT LISTENERS GLOBALI
+       ======================================================================== */
+    document.getElementById('btn-start-game').addEventListener('click', () => {
+      const nameVal = document.getElementById('input-student-name').value.trim();
+      const codeVal = document.getElementById('input-room-code').value.trim().toUpperCase().replace(/\s+/g, '');
+
+      if (nameVal.length < 2) {
+        SoundFX.error();
+        showFeedback('login-error', '⚠️ Inserisci il tuo nome o il nome della squadra (almeno 2 caratteri).', false);
+        return;
+      }
+
+      if (codeVal.length < 4) {
+        SoundFX.error();
+        showFeedback('login-error', '⚠️ Inserisci il Codice Stanza fornito dall’insegnante (almeno 4 caratteri, es. DIGERENTE2026).', false);
+        return;
+      }
+
+      SoundFX.success();
+      state.studentName = nameVal;
+      state.roomCode = codeVal;
+      state.rng = createSeededRandom(codeVal);
+      state.currentRoom = 1;
+      state.completedRooms = [];
+      state.room2Order = [];
+
+      // Aggiorna HUD
+      document.getElementById('display-player-name').textContent = state.studentName;
+      document.getElementById('display-room-code').textContent = state.roomCode;
+      document.getElementById('hud-player').classList.remove('hidden');
+      document.getElementById('hud-roomcode').classList.remove('hidden');
+      document.getElementById('hud-timer').classList.remove('hidden');
+      document.getElementById('progress-container').classList.remove('hidden');
+
+      document.getElementById('screen-login').classList.add('hidden');
+      updateStepper();
+      startTimer();
+      loadRoom(1);
+    });
+
+    // Audio toggle
+    document.getElementById('btn-sound').addEventListener('click', function () {
+      const isOn = SoundFX.toggle();
+      this.textContent = isOn ? '🔊 Audio ON' : '🔇 Audio OFF';
+    });
+
+    // Restart
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      location.reload();
+    });
+
+    // Modale Docente
+    const teacherModal = document.getElementById('teacher-modal');
+    document.getElementById('btn-teacher-open').addEventListener('click', () => {
+      teacherModal.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-teacher-close').addEventListener('click', () => {
+      teacherModal.classList.add('hidden');
+    });
+
+    document.getElementById('btn-teacher-unlock').addEventListener('click', () => {
+      const pin = document.getElementById('teacher-pin-input').value.trim();
+      if (pin === '1234') {
+        SoundFX.success();
+        document.getElementById('teacher-auth-box').classList.add('hidden');
+        document.getElementById('teacher-content-box').classList.remove('hidden');
+      } else {
+        SoundFX.error();
+        showFeedback('teacher-pin-error', '❌ PIN errato. Il PIN predefinito per il docente è 1234.', false);
+      }
+    });
+
+    document.getElementById('btn-apply-teacher-code').addEventListener('click', () => {
+      const customCode = document.getElementById('teacher-custom-code').value.trim().toUpperCase().replace(/\s+/g, '');
+      if (customCode.length >= 4) {
+        document.getElementById('input-room-code').value = customCode;
+        teacherModal.classList.add('hidden');
+        SoundFX.click();
+      }
+    });
+  </script>
+</body>
+</html>
