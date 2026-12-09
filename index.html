@@ -12,24 +12,33 @@
   <!-- INTESTAZIONE DEL SITO -->
   <header class="intestazione">
     <div class="contenitore">
+      <nav class="azioni-intestazione" aria-label="Accesso e giochi">
+        <button id="apri-login" class="btn-secondario" type="button" aria-haspopup="dialog" aria-controls="modale-accesso">Login studenti</button>
+        <button id="apri-registrazione" class="btn-secondario" type="button" aria-haspopup="dialog" aria-controls="modale-accesso">Crea account studenti</button>
+        <button id="accedi-docente" class="btn-secondario" type="button" aria-haspopup="dialog" aria-controls="modale-accesso">Login docente</button>
+        <button id="crea-account-docente" class="btn-secondario" type="button" aria-haspopup="dialog" aria-controls="modale-accesso">Crea account docente</button>
+        <button id="apri-area-studente" class="btn-secondario nascosto" type="button" aria-haspopup="dialog" aria-controls="modale-accesso">Area studenti</button>
+        <a class="btn-secondario" href="#sfida-live">⚡ Sfida live</a>
+        <a class="btn-secondario" href="giochi.html">🎲 Party games</a>
+        <a class="btn-secondario" href="escape.html">🔐 Escape room</a>
+      </nav>
       <span class="etichetta-materia">Scienze • Classe 2ª Secondaria di I Grado</span>
       <h1>L'Apparato Digerente</h1>
       <p class="introduzione">
         Ogni giorno mangiamo per dare energia al nostro corpo e costruire nuove cellule. 
         L'apparato digerente trasforma il cibo in sostanze piccolissime, pronte per entrare nel sangue.
       </p>
-      <a class="btn-secondario" href="giochi.html">🎲 Party games</a>
     </div>
   </header>
 
-  <main class="contenitore">
-
+  <dialog id="modale-accesso" class="modale-accesso" aria-labelledby="titolo-accesso">
     <section class="scheda" aria-labelledby="titolo-accesso">
+      <button id="chiudi-modale-accesso" class="chiudi-modale" type="button" aria-label="Chiudi">×</button>
       <h2 id="titolo-accesso">Area studenti</h2>
-      <p>Accedi con il tuo ID e la tua password per svolgere il quiz e consultare i tuoi tentativi. Scegli un ID personale senza usare dati sensibili. Se dimentichi la password, chiedi aiuto al docente.</p>
+      <p id="descrizione-accesso">Accedi con il tuo ID e la tua password per svolgere il quiz e consultare i tuoi tentativi. Scegli un ID personale senza usare dati sensibili. Se dimentichi la password, chiedi aiuto al docente.</p>
       <form id="form-accesso">
         <p>
-          <label for="id-studente"><strong>ID studente</strong></label><br>
+          <label id="etichetta-id-accesso" for="id-studente"><strong>ID studente</strong></label><br>
           <input id="id-studente" name="username" type="text" minlength="3" maxlength="30"
             pattern="[A-Za-z0-9._-]{3,30}" autocomplete="username" required
             title="Usa da 3 a 30 lettere, numeri, punti, trattini o trattini bassi.">
@@ -39,14 +48,55 @@
           <input id="password-studente" name="password" type="password" minlength="6"
             autocomplete="current-password" required>
         </p>
-        <button id="accedi-studente" type="submit" class="btn-primario">Accedi</button>
-        <button id="crea-account-studente" type="button" class="btn-secondario">Crea account</button>
-        <button id="esci-studente" type="button" class="btn-secondario nascosto">Esci</button>
+        <div class="azioni-modale">
+          <button id="accedi-studente" type="submit" class="btn-primario">Accedi</button>
+          <button id="crea-account-studente" type="button" class="btn-secondario">Crea account</button>
+          <button id="esci-studente" type="button" class="btn-secondario nascosto">Esci</button>
+        </div>
       </form>
+      <button id="cambia-modalita-accesso" class="cambia-modalita-accesso" type="button">Non hai un account? Crealo</button>
       <p id="stato-accesso" aria-live="polite">Per salvare e consultare i tentativi, accedi o crea un account.</p>
       <div id="storico-tentativi" class="box-soluzione nascosto" aria-live="polite"></div>
     </section>
+  </dialog>
 
+  <section id="sfida-live" class="contenitore scheda gioco-live" aria-labelledby="titolo-gioco-live">
+    <h2 id="titolo-gioco-live">Sfida live: l'apparato digerente</h2>
+    <p>Il docente accede con il pulsante dedicato in alto e crea una partita. Gli studenti entrano dal Chromebook con il codice e un soprannome: non inserire cognome o altri dati personali.</p>
+    <div class="griglia-ingresso-partita">
+      <form id="form-entra-partita">
+        <h3>Entra in una partita</h3>
+        <label for="codice-partita">Codice partita</label>
+        <input id="codice-partita" name="codice" type="text" minlength="6" maxlength="6" pattern="[A-HJ-NP-Z2-9]{6}" autocomplete="off" required>
+        <label for="nome-partita">Il tuo soprannome</label>
+        <input id="nome-partita" name="nome" type="text" minlength="2" maxlength="18" autocomplete="nickname" required>
+        <button class="btn-primario" type="submit">Entra</button>
+      </form>
+      <div>
+        <h3>Sei il docente?</h3>
+        <p>Accedi con il tuo account docente usando i pulsanti in alto, poi avvia una nuova partita.</p>
+        <button id="crea-partita" class="btn-secondario" type="button">Crea partita</button>
+      </div>
+    </div>
+    <p id="stato-partita" aria-live="polite">La partita usa Firebase per sincronizzare domande e punteggi in tempo reale.</p>
+    <div id="pannello-partita" class="pannello-partita nascosto" aria-live="polite">
+      <p class="codice-partita">Codice: <strong id="codice-partita-attivo"></strong></p>
+      <p id="stato-round"></p>
+      <div id="pannello-docente" class="nascosto">
+        <h3>Classifica e giocatori</h3>
+        <ol id="classifica-partita"></ol>
+        <button id="avvia-partita" class="btn-primario nascosto" type="button">Avvia la partita</button>
+        <button id="prossima-domanda" class="btn-primario nascosto" type="button">Domanda successiva</button>
+      </div>
+      <div id="pannello-studente" class="nascosto">
+        <div id="domanda-partita"></div>
+        <div id="opzioni-partita" class="opzioni-partita"></div>
+        <p id="esito-risposta" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <main class="contenitore">
     <!-- SEZIONE 1: COS'È LA DIGESTIONE -->
     <section class="scheda">
       <h2>1. Come funziona la digestione?</h2>
@@ -444,7 +494,63 @@
     const statoAccesso = document.getElementById('stato-accesso');
     const storicoTentativi = document.getElementById('storico-tentativi');
     const pulsanteQuiz = document.getElementById('btn-verifica-quiz');
+    const modaleAccesso = document.getElementById('modale-accesso');
+    const titoloAccesso = document.getElementById('titolo-accesso');
+    const descrizioneAccesso = document.getElementById('descrizione-accesso');
+    const etichettaIdAccesso = document.getElementById('etichetta-id-accesso');
+    const pulsanteAccedi = document.getElementById('accedi-studente');
+    const pulsanteCreaAccount = document.getElementById('crea-account-studente');
+    const pulsanteCambiaModalita = document.getElementById('cambia-modalita-accesso');
     let utenteCorrente = null;
+    let modalitaAccesso = 'login';
+    let tipoAccesso = 'studente';
+
+    function aggiornaModalitaAccesso(account, modalita) {
+      modalitaAccesso = modalita;
+      titoloAccesso.textContent = account
+        ? `Area ${tipoAccesso}`
+        : `${modalita === 'registrazione' ? 'Crea account' : 'Login'} ${tipoAccesso}`;
+      descrizioneAccesso.textContent = tipoAccesso === 'docente'
+        ? 'Accedi con il tuo ID e la tua password docente. Se non hai ancora un account, puoi crearne uno da qui.'
+        : 'Accedi con il tuo ID e la tua password per svolgere il quiz e consultare i tuoi tentativi. Scegli un ID personale senza usare dati sensibili. Se dimentichi la password, chiedi aiuto al docente.';
+      etichettaIdAccesso.textContent = tipoAccesso === 'docente' ? 'ID docente' : 'ID studente';
+      pulsanteAccedi.classList.toggle('nascosto', modalita !== 'login');
+      pulsanteCreaAccount.classList.toggle('nascosto', modalita !== 'registrazione');
+      pulsanteCambiaModalita.classList.toggle('nascosto', Boolean(account));
+      pulsanteCambiaModalita.textContent = modalita === 'login'
+        ? 'Non hai un account? Crealo'
+        : 'Hai già un account? Accedi';
+    }
+
+    function apriModaleAccesso(modalita, tipo = 'studente') {
+      if (tipoAccesso !== tipo && tipo === 'studente') {
+        campoId.value = '';
+        campoPassword.value = '';
+      }
+      tipoAccesso = tipo;
+      aggiornaModalitaAccesso(Boolean(utenteCorrente), modalita);
+      if (!modaleAccesso.open) modaleAccesso.showModal();
+      campoId.focus();
+    }
+
+    function apriAccessoDocente(modalita) {
+      campoId.value = 'donatella';
+      campoPassword.value = '';
+      apriModaleAccesso(modalita, 'docente');
+    }
+
+    document.getElementById('apri-login').addEventListener('click', () => apriModaleAccesso('login', 'studente'));
+    document.getElementById('apri-registrazione').addEventListener('click', () => apriModaleAccesso('registrazione', 'studente'));
+    document.getElementById('apri-area-studente').addEventListener('click', () => apriModaleAccesso('login', 'studente'));
+    document.getElementById('accedi-docente').addEventListener('click', () => apriAccessoDocente('login'));
+    document.getElementById('crea-account-docente').addEventListener('click', () => apriAccessoDocente('registrazione'));
+    document.getElementById('chiudi-modale-accesso').addEventListener('click', () => modaleAccesso.close());
+    pulsanteCambiaModalita.addEventListener('click', () => {
+      apriModaleAccesso(modalitaAccesso === 'login' ? 'registrazione' : 'login', tipoAccesso);
+    });
+    modaleAccesso.addEventListener('click', evento => {
+      if (evento.target === modaleAccesso) modaleAccesso.close();
+    });
 
     function emailInterna(idStudente) {
       return `studente_${idStudente.toLowerCase()}@apparato-digerente-6aae5.firebaseapp.com`;
@@ -455,7 +561,9 @@
         'auth/email-already-in-use': 'Questo ID è già stato scelto. Prova ad accedere.',
         'auth/invalid-credential': 'ID o password non corretti.',
         'auth/weak-password': 'La password deve contenere almeno 6 caratteri.',
-        'auth/too-many-requests': 'Troppi tentativi. Riprova più tardi.'
+        'auth/too-many-requests': 'Troppi tentativi. Riprova più tardi.',
+        'auth/operation-not-allowed': 'Attiva Email/Password in Firebase Authentication.',
+        'auth/unauthorized-domain': 'Questo dominio non è autorizzato in Firebase Authentication.'
       };
       statoAccesso.textContent = messaggi[errore.code] || `Operazione non riuscita: ${errore.message}`;
     }
@@ -489,13 +597,16 @@
       }
     });
 
-    document.getElementById('esci-studente').addEventListener('click', async () => {
+    async function esciDaAccount() {
       try {
         await signOut(auth);
+        modaleAccesso.close();
       } catch (errore) {
         statoAccesso.textContent = `Impossibile uscire: ${errore.message}`;
       }
-    });
+    }
+
+    document.getElementById('esci-studente').addEventListener('click', esciDaAccount);
 
     function aggiungiTesto(contenitore, tag, testo) {
       const elemento = document.createElement(tag);
@@ -559,25 +670,26 @@
     };
 
     onAuthStateChanged(auth, async (utente) => {
-      utenteCorrente = utente;
-      pulsanteQuiz.disabled = !utente;
-      pulsanteQuiz.textContent = utente ? 'Verifica il punteggio e salva' : 'Accedi per verificare e salvare';
-      document.getElementById('accedi-studente').classList.toggle('nascosto', Boolean(utente));
-      document.getElementById('crea-account-studente').classList.toggle('nascosto', Boolean(utente));
-      document.getElementById('esci-studente').classList.toggle('nascosto', !utente);
-      campoId.disabled = Boolean(utente);
-      campoPassword.disabled = Boolean(utente);
-      storicoTentativi.classList.toggle('nascosto', !utente);
+      const account = utente && !utente.isAnonymous ? utente : null;
+      utenteCorrente = account;
+      pulsanteQuiz.disabled = !account;
+      pulsanteQuiz.textContent = account ? 'Verifica il punteggio e salva' : 'Accedi per verificare e salvare';
+      document.getElementById('apri-area-studente').classList.toggle('nascosto', !account);
+      document.getElementById('esci-studente').classList.toggle('nascosto', !account);
+      storicoTentativi.classList.toggle('nascosto', !account);
+      aggiornaModalitaAccesso(Boolean(account), modalitaAccesso);
 
-      if (utente) {
-        const idStudente = utente.email.split('@')[0].replace(/^studente_/, '');
+      if (account) {
+        const idStudente = account.email.split('@')[0].replace(/^studente_/, '');
         statoAccesso.textContent = `Hai effettuato l’accesso come ${idStudente}.`;
-        await caricaTentativi(utente);
+        if (modaleAccesso.open) modaleAccesso.close();
+        await caricaTentativi(account);
       } else {
         storicoTentativi.replaceChildren();
         statoAccesso.textContent = 'Per salvare e consultare i tentativi, accedi o crea un account.';
       }
     });
   </script>
+  <script type="module" src="partita.js"></script>
 </body>
 </html>
