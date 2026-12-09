@@ -157,6 +157,30 @@ li {
   border-radius: 8px;
 }
 
+#form-accesso input {
+  width: 100%;
+  max-width: 420px;
+  padding: 10px;
+  border: 1px solid #9aa8b5;
+  border-radius: 6px;
+  font: inherit;
+}
+
+#form-accesso input:disabled {
+  background-color: #edf0f2;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+#storico-tentativi section + section {
+  border-top: 1px solid #cbd5e1;
+  margin-top: 1rem;
+  padding-top: 1rem;
+}
+
 .nascosto {
   display: none;
 }
@@ -185,6 +209,24 @@ li {
 .domanda-quiz input[type="radio"] {
   transform: scale(1.25);
   margin-right: 10px;
+}
+
+.domanda-quiz .risposta-esatta {
+  background-color: #dff3e5;
+  border: 2px solid #237a43;
+}
+
+.domanda-quiz .risposta-sbagliata {
+  background-color: #f8dfdc;
+  border: 2px solid #b94136;
+}
+
+.correzione {
+  display: block;
+  margin-top: 0.5rem;
+  color: #45525c;
+  font-size: 0.95rem;
+  font-weight: normal;
 }
 
 /* =========================================================
